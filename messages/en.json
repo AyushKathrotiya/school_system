@@ -12,11 +12,37 @@
     "classLabel": "Class {name}",
     "rollNo": "Roll {roll}",
     "house": "{house} House",
-    "houses": { "red": "Red", "blue": "Blue", "green": "Green", "yellow": "Yellow" },
-    "status": { "present": "Present", "absent": "Absent", "late": "Late", "leave": "Leave" },
-    "languages": { "en": "English", "hi": "हिंदी", "gu": "ગુજરાતી" }
+    "houses": {
+      "red": "Red",
+      "blue": "Blue",
+      "green": "Green",
+      "yellow": "Yellow"
+    },
+    "status": {
+      "present": "Present",
+      "absent": "Absent",
+      "late": "Late",
+      "leave": "Leave"
+    },
+    "languages": {
+      "en": "English",
+      "hi": "हिंदी",
+      "gu": "ગુજરાતી"
+    },
+    "reasons": {
+      "none": "Reason…",
+      "sick": "Sick leave",
+      "informed": "Informed",
+      "not_informed": "Not informed"
+    }
   },
-  "tabs": { "home": "Home", "attendance": "Attendance", "materials": "Materials", "notices": "Notices", "profile": "Profile" },
+  "tabs": {
+    "home": "Home",
+    "attendance": "Attendance",
+    "materials": "Materials",
+    "notices": "Notices",
+    "profile": "Profile"
+  },
   "login": {
     "title": "Login",
     "subtitle": "For parents, teachers and school office",
@@ -51,7 +77,11 @@
     }
   },
   "teacher": {
-    "greeting": { "morning": "Good morning,", "afternoon": "Good afternoon,", "evening": "Good evening," },
+    "greeting": {
+      "morning": "Good morning,",
+      "afternoon": "Good afternoon,",
+      "evening": "Good evening,"
+    },
     "classTeacherOf": "Class Teacher · {name}",
     "periodsToday": "Classes today",
     "marked": "Marked",
@@ -62,7 +92,12 @@
     "markNow": "Mark now",
     "holiday": "Holiday today: {name}. No attendance needed.",
     "sunday": "It's Sunday. No attendance needed today.",
-    "quick": { "markAttendance": "Mark Attendance", "uploadMaterial": "Upload Material", "myStudents": "My Students", "sendNotice": "Send Notice" }
+    "quick": {
+      "markAttendance": "Mark Attendance",
+      "uploadMaterial": "Upload Material",
+      "myStudents": "My Students",
+      "sendNotice": "Send Notice"
+    }
   },
   "attendance": {
     "title": "Class {name} · Attendance",
@@ -76,7 +111,10 @@
     "update": "Update Attendance",
     "saving": "Saving…",
     "notAllowedDay": "Attendance can't be marked today ({reason}).",
-    "errors": { "generic": "Could not save. Please check your internet and try again.", "forbidden": "You are not assigned to this class." }
+    "errors": {
+      "generic": "Could not save. Please check your internet and try again.",
+      "forbidden": "You are not assigned to this class."
+    }
   },
   "saved": {
     "title": "Attendance saved!",
@@ -90,7 +128,8 @@
     "records": "Saved to school records.",
     "noRegister": "No register needed.",
     "backHome": "Back to home",
-    "edit": "Edit attendance"
+    "edit": "Edit attendance",
+    "reasonHint": "Tag a reason (optional)"
   },
   "parent": {
     "greeting": "Namaste,",
@@ -108,7 +147,10 @@
     "enablePushBody": "Get an alert on this phone as soon as attendance is marked.",
     "enablePushButton": "Turn on"
   },
-  "notifications": { "title": "Alerts", "empty": "No alerts yet." },
+  "notifications": {
+    "title": "Alerts",
+    "empty": "No alerts yet."
+  },
   "profile": {
     "title": "Profile",
     "language": "App language",
@@ -145,6 +187,8 @@
     "lateBody": "{name} was marked Late in Class {className} today at {time}.",
     "leaveTitle": "📝 {firstName} is on leave today",
     "leaveBody": "{name} was marked on Leave in Class {className} today.",
-    "correctionPrefix": "Correction: "
+    "correctionPrefix": "Correction: ",
+    "pastTitle": "📝 Attendance updated for {firstName}",
+    "pastBody": "{name}'s attendance for {date} in Class {className} was updated to {status}."
   }
 }

@@ -25,9 +25,9 @@ When a feature is approved, add the date: `- [x] ✅ ATT-03 … (approved 2027-0
 | Module | ✅ Approved | 🟡 Awaiting approval | 🔨 In progress | Total |
 | --- | --- | --- | --- | --- |
 | 0. Foundation & infrastructure | 0 | 11 | 3 | 16 |
-| 1. Accounts, login & roles | 0 | 10 | 1 | 16 |
-| 2. School setup & master data | 0 | 0 | 1 | 14 |
-| 3. Digital attendance (core) | 0 | 12 | 2 | 19 |
+| 1. Accounts, login & roles | 0 | 13 | 1 | 16 |
+| 2. School setup & master data | 0 | 7 | 3 | 14 |
+| 3. Digital attendance (core) | 0 | 16 | 0 | 19 |
 | 4. Parent notifications | 0 | 10 | 1 | 16 |
 | 5. Notices & circulars | 0 | 0 | 0 | 12 |
 | 6. Events & photo albums | 0 | 0 | 0 | 12 |
@@ -36,8 +36,8 @@ When a feature is approved, add the date: `- [x] ✅ ATT-03 … (approved 2027-0
 | 9. Student profiles | 0 | 0 | 0 | 10 |
 | 10. Study materials & homework | 0 | 0 | 0 | 12 |
 | 11. Parent app | 0 | 3 | 0 | 12 |
-| 12. Teacher app | 0 | 1 | 1 | 8 |
-| 13. Office / principal dashboard | 0 | 1 | 1 | 11 |
+| 12. Teacher app | 0 | 2 | 1 | 8 |
+| 13. Office / principal dashboard | 0 | 1 | 2 | 11 |
 | 14. Reports & exports | 0 | 0 | 0 | 9 |
 | 15. Multi-language (EN / हिंदी / ગુજરાતી) | 0 | 4 | 1 | 8 |
 | 16. Security, privacy & compliance | 0 | 4 | 1 | 13 |
@@ -45,7 +45,7 @@ When a feature is approved, add the date: `- [x] ✅ ATT-03 … (approved 2027-0
 | 18. Website admin & SEO | 0 | 0 | 0 | 12 |
 | 19. PWA, performance & quality | 0 | 4 | 0 | 11 |
 | 20. Operations, launch & handover | 0 | 0 | 0 | 14 |
-| **Total** | **0** | **60** | **12** | **277** |
+| **Total** | **0** | **75** | **13** | **277** |
 
 ---
 
@@ -75,29 +75,29 @@ When a feature is approved, add the date: `- [x] ✅ ATT-03 … (approved 2027-0
 - [ ] 🟡 AUTH-04 **MUST** Passwords hashed (scrypt/Argon2), minimum length rules, never stored or logged in plain text
 - [ ] 🟡 AUTH-05 **MUST** Rate limiting + temporary lockout after repeated failed logins (Redis, per account + per IP)
 - [ ] 🟡 AUTH-06 **MUST** Secure sessions (httpOnly cookies), "stay logged in" on phone, logout
-- [ ] 🔨 AUTH-07 **MUST** Logout from all devices; office can force-logout a user
+- [ ] 🟡 AUTH-07 **MUST** Logout from all devices; office can force-logout a user
 - [ ] 🟡 AUTH-08 **MUST** Role-based route protection (teacher can't open admin pages, etc.)
 - [ ] 🟡 AUTH-09 **MUST** No public sign-up: only accounts created by the office can log in
 - [ ] 🟡 AUTH-10 **MUST** One parent account linked to **multiple children**; both parents can have their own login
-- [ ] AUTH-11 **MUST** Admin creates/edits/deactivates user accounts
-- [ ] AUTH-12 **MUST** Office generates a **temporary password** for each new account + printable / WhatsApp-shareable **login slip** (EN/HI/GU), single or bulk (whole class)
+- [ ] 🟡 AUTH-11 **MUST** Admin creates/edits/deactivates user accounts
+- [ ] 🔨 AUTH-12 **MUST** Office generates a **temporary password** for each new account + printable / WhatsApp-shareable **login slip** (EN/HI/GU), single or bulk (whole class) _(printable slips (single or whole class, siblings share one slip) built in English; HI/GU slip text + WhatsApp share pending)_
 - [ ] 🟡 AUTH-13 **MUST** **Forced password change at first login**; users can change their own password any time
-- [ ] AUTH-14 **MUST** Forgot password: office resets to a new temporary password (reset is audited)
+- [ ] 🟡 AUTH-14 **MUST** Forgot password: office resets to a new temporary password (reset is audited)
 - [ ] AUTH-15 **SHOULD** First-login welcome + consent screen (links to DPDP consent, see SEC-08)
 - [ ] AUTH-16 **LATER** Student logins
 
 ## 2. School setup & master data
-- [ ] SET-01 **MUST** School profile: name, logo, address, phone, email, board
+- [ ] 🔨 SET-01 **MUST** School profile: name, logo, address, phone, email, board _(address/phone/email editable; logo & board editing pending)_
 - [ ] SET-02 **MUST** Academic years (create, set current, year rollover)
-- [ ] SET-03 **MUST** Classes & sections with class teacher assignment
-- [ ] SET-04 **MUST** Houses (name + colour; default Red/Blue/Green/Yellow, editable)
-- [ ] SET-05 **MUST** Subjects
-- [ ] SET-06 **MUST** Teachers: add/edit, assign classes & subjects
-- [ ] SET-07 **MUST** Students: add/edit/deactivate (left school / transferred), admission no., roll no., house, DOB, blood group, address, photo
-- [ ] SET-08 **MUST** Guardians: add/edit, relation, phone(s), link to one or more students, primary contact
-- [ ] SET-09 **MUST** **Bulk import from Excel/CSV** (students, guardians, classes, teachers) with downloadable template, validation preview and error report
-- [ ] 🔨 SET-10 **MUST** School settings: attendance mode (day-wise / period-wise), notify present+absent vs absent-only, enabled channels
-- [ ] SET-11 **MUST** Holiday calendar / working days (attendance not expected on holidays & Sundays)
+- [ ] 🟡 SET-03 **MUST** Classes & sections with class teacher assignment
+- [ ] 🟡 SET-04 **MUST** Houses (name + colour; default Red/Blue/Green/Yellow, editable)
+- [ ] 🟡 SET-05 **MUST** Subjects
+- [ ] 🟡 SET-06 **MUST** Teachers: add/edit, assign classes & subjects
+- [ ] 🔨 SET-07 **MUST** Students: add/edit/deactivate (left school / transferred), admission no., roll no., house, DOB, blood group, address, photo _(all fields except photo (photo upload comes with file storage, FND-07))_
+- [ ] 🟡 SET-08 **MUST** Guardians: add/edit, relation, phone(s), link to one or more students, primary contact
+- [ ] 🟡 SET-09 **MUST** **Bulk import from Excel/CSV** (students, guardians, classes, teachers) with downloadable template, validation preview and error report _(students + parents and teachers (+ class-teacher/subject assignments); classes are created on the Classes page)_
+- [ ] 🔨 SET-10 **MUST** School settings: attendance mode (day-wise / period-wise), notify present+absent vs absent-only, enabled channels _(present+absent vs absent-only done; period-wise waits for Open Question 4; channels come with SMS/WhatsApp)_
+- [ ] 🟡 SET-11 **MUST** Holiday calendar / working days (attendance not expected on holidays & Sundays)
 - [ ] SET-12 **SHOULD** Promote students to next class at year end (bulk), re-assign roll numbers
 - [ ] SET-13 **SHOULD** Student photo bulk upload (file name = admission no.)
 - [ ] SET-14 **LATER** Multiple schools/branches in one install
@@ -111,14 +111,14 @@ When a feature is approved, add the date: `- [x] ✅ ATT-03 … (approved 2027-0
 - [ ] 🟡 ATT-06 **MUST** Confirmation screen: time taken ("took 28 seconds"), absent list, "parents notified", "No register needed"
 - [ ] 🟡 ATT-07 **MUST** Prevent duplicate sessions for same class + date (+ period)
 - [ ] 🟡 ATT-08 **MUST** Edit same-day attendance; every change written to **audit log** (who, what, when)
-- [ ] ATT-09 **MUST** Correction after same day only by admin (with reason, audited)
-- [ ] 🔨 ATT-10 **MUST** Statuses: Present, Absent, Late, Leave
-- [ ] ATT-11 **MUST** Absence reason tags: Sick leave, Informed, Not informed (set by teacher/office later)
+- [ ] 🟡 ATT-09 **MUST** Correction after same day only by admin (with reason, audited)
+- [ ] 🟡 ATT-10 **MUST** Statuses: Present, Absent, Late, Leave _(office can set all four; the teacher screen stays one-tap Present/Absent)_
+- [ ] 🟡 ATT-11 **MUST** Absence reason tags: Sick leave, Informed, Not informed (set by teacher/office later)
 - [ ] 🟡 ATT-12 **MUST** Teachers can only mark their assigned classes (enforced by RLS)
 - [ ] 🟡 ATT-13 **MUST** Day-wise attendance
 - [ ] ATT-14 **SHOULD** Period-wise attendance (if the school chooses it; see Open Question 4)
 - [ ] 🟡 ATT-15 **MUST** Block marking on holidays / future dates
-- [ ] 🔨 ATT-16 **MUST** Office can mark on behalf of an absent teacher (substitute)
+- [ ] 🟡 ATT-16 **MUST** Office can mark on behalf of an absent teacher (substitute)
 - [ ] ATT-17 **MUST** Fast on slow data: tiny payload, loads < 2 s on 4G, full class marked < 30 s
 - [ ] 🟡 ATT-18 **SHOULD** Retry-safe save (double-tap / network retry never creates duplicates)
 - [ ] ATT-19 **LATER** Offline marking with sync when back online
@@ -248,7 +248,7 @@ When a feature is approved, add the date: `- [x] ✅ ATT-03 … (approved 2027-0
 - [ ] 🔨 TCH-02 **MUST** Quick actions: Mark Attendance, Upload Material, My Students, Send Notice
 - [ ] TCH-03 **MUST** My classes & student lists
 - [ ] TCH-04 **MUST** Reminder push if attendance not marked by a set time
-- [ ] TCH-05 **MUST** Set absence reasons for own class
+- [ ] 🟡 TCH-05 **MUST** Set absence reasons for own class
 - [ ] TCH-06 **MUST** Class attendance summary (today, this month)
 - [ ] TCH-07 **SHOULD** View/approve parent leave requests
 - [ ] TCH-08 **SHOULD** Teacher's own profile & language setting
@@ -263,7 +263,7 @@ When a feature is approved, add the date: `- [x] ✅ ATT-03 … (approved 2027-0
 - [ ] DSH-07 **MUST** Live updates as classes are marked (SSE + Redis pub/sub)
 - [ ] DSH-08 **MUST** Fee collection summary card
 - [ ] DSH-09 **MUST** Principal role: whole-school read access + photo approvals
-- [ ] DSH-10 **SHOULD** Classes not marked by X am: list + nudge teacher button
+- [ ] 🔨 DSH-10 **SHOULD** Classes not marked by X am: list + nudge teacher button _("not marked yet" list on the office Attendance page; nudge button pending)_
 - [ ] DSH-11 **SHOULD** Teacher staff attendance (mark teachers present)
 
 ## 14. Reports & exports
@@ -294,7 +294,7 @@ When a feature is approved, add the date: `- [x] ✅ ATT-03 … (approved 2027-0
 - [ ] SEC-04 **MUST** HTTPS everywhere, secure headers (CSP, HSTS)
 - [ ] 🟡 SEC-05 **MUST** Input validation (Zod) on every server action / API
 - [ ] SEC-06 **MUST** Private files only through short-lived presigned URLs
-- [ ] 🔨 SEC-07 **MUST** Audit log: attendance edits, fee changes, user/role changes, data exports
+- [ ] 🔨 SEC-07 **MUST** Audit log: attendance edits, fee changes, user/role changes, data exports _(attendance edits (with note), user/account changes, student/class changes, imports, settings done; fees & exports later)_
 - [ ] SEC-08 **MUST** **DPDP Act 2023**: parental consent capture, purpose notice, consent record
 - [ ] SEC-09 **MUST** Privacy policy & terms pages (EN/HI/GU)
 - [ ] SEC-10 **MUST** Data export and deletion on request (process + admin tool)
@@ -380,6 +380,14 @@ When a feature is approved, add the date: `- [x] ✅ ATT-03 … (approved 2027-0
 ## Milestone 1 (2026-12-10): ready for review
 Foundation, password login, teacher attendance marking, automatic parent alerts (EN/HI/GU), parent home, profile, and a basic office view.
 Screenshots: `docs/screenshots/milestone-1/`. Items marked 🟡 above are waiting for Ayush's approval.
+
+## Milestone 2 (2026-12-10): office setup & accounts, backend first
+Built backend-first with plain HTML office screens (as Ayush asked: "focus on the backend… make the basic html working"):
+accounts (create, edit, reset password, deactivate, log out everywhere), printable login slips, classes & subject teachers,
+students & parents (siblings share one login by mobile number), Excel/CSV import with a validation preview, school settings
+(alert mode, houses, subjects, holidays), office attendance for any class/day with required note for past days,
+absence reasons (teacher same day, office any day), and an audit log screen. Office write access is enforced by RLS
+(migration `0003_staff_writes.sql`) as well as server checks; 27 new integration tests in `tests/office.test.ts`.
 
 ## Approval log
 | Date | Feature IDs | Approved by | Notes |

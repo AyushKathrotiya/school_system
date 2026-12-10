@@ -8,6 +8,7 @@ import { systemDb } from "@/lib/db";
 import { redis } from "@/lib/redis";
 import { sessions, users, type Language, type Role } from "@/db/schema";
 import { env } from "@/lib/env";
+import { revokeSessions } from "@/lib/auth/revoke";
 
 export const SESSION_COOKIE = "pgv_session";
 const SESSION_DAYS = 60; // phones stay logged in; renewed while in use
@@ -122,15 +123,8 @@ export async function destroyCurrentSession() {
 
 /** Log a user out everywhere (password change, office reset, deactivation). */
 export async function destroyAllSessions(userId: string, exceptCurrent = false) {
-  const jar = await cookies();
-  const token = jar.get(SESSION_COOKIE)?.value;
-  const keep = exceptCurrent && token ? hashToken(token) : null;
-  const rows = await systemDb.select({ id: sessions.id }).from(sessions).where(eq(sessions.userId, userId));
-  const toDelete = rows.map((r) => r.id).filter((id) => id !== keep);
-  for (const id of toDelete) {
-    await systemDb.delete(sessions).where(eq(sessions.id, id));
-  }
-  if (toDelete.length) await redis.del(...toDelete.map(cacheKey));
+  const token = (await cookies()).get(SESSION_COOKIE)?.value;
+  await revokeSessions(userId, exceptCurrent && token ? hashToken(token) : null);
 }
 
 /** Drop the cached copy so changes (language, password flag) show immediately. */

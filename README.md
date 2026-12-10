@@ -40,7 +40,7 @@ npm run worker                # in a second terminal: sends parent notifications
 | --- | --- |
 | `npm run dev` / `build` / `start` | Next.js app |
 | `npm run worker` | Background worker (BullMQ): parent notifications |
-| `npm test` | Vitest: RLS, attendance save, notification idempotency (uses database `school_test`) |
+| `npm test` | Vitest: RLS, attendance save, notification idempotency, office services and import (uses database `school_test`) |
 | `npm run lint` / `typecheck` | ESLint / TypeScript |
 | `npm run db:generate` | Create a migration from `src/db/schema.ts` |
 | `npm run db:migrate` / `db:seed` | Apply migrations / load demo data (wipes data!) |
@@ -51,9 +51,10 @@ npm run worker                # in a second terminal: sends parent notifications
 src/app/(auth)        login, change password
 src/app/(app)/teacher teacher PWA screens
 src/app/(app)/parent  parent PWA screens
-src/app/(app)/admin   office dashboard
+src/app/(app)/admin   office dashboard + plain HTML management screens (students, classes, accounts, import, attendance, settings, audit)
 src/app/actions       server actions (mutations)
 src/lib               db + withUser() RLS helper, auth, attendance, notifications, queue, i18n
+src/lib/services      office business logic (accounts, classes, students, importer, attendance-office, school, audit)
 src/db                schema.ts, migrations (incl. 0001_rls.sql), seed.ts
 src/worker            background worker
 messages/             en.json, hi.json, gu.json
@@ -66,3 +67,16 @@ Every query made for a logged-in user goes through `withUser()`, which switches 
 restricted `school_app` Postgres role and sets the user id/role for that transaction. Row Level
 Security policies in `src/db/migrations/0001_rls.sql` then decide which rows are visible: a parent sees
 only their own children, and a teacher only their assigned classes. `school_app` cannot read password hashes.
+
+Office (admin/principal) changes also run as `school_app`: `0003_staff_writes.sql` allows writes only for
+staff and only inside their own school, and a trigger stops anyone else changing account details. Services
+in `src/lib/services` check the role on the server first (`staffTx`), and write an `audit_log` entry for
+every change. Attendance changes are logged by a database trigger with who, when and the note.
+
+## Office workflow (first-time setup)
+
+1. **Settings**: houses, subjects, holidays, alert mode (present+absent or absent-only).
+2. **Classes & teachers**: create classes (e.g. `Jr. KG-A`, `7-B`), then import teachers or add them on **Accounts**.
+3. **Import**: download the students template, fill it in Excel, upload, fix any reported rows, confirm.
+4. **Accounts → Login slips**: print a slip per class. Parents who never logged in get a fresh temporary password.
+5. Forgot password → **Accounts → (person) → Reset password**.

@@ -15,6 +15,20 @@
       "when": 1796902447403,
       "tag": "0001_rls",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796904976760,
+      "tag": "0002_attendance_note",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796904977465,
+      "tag": "0003_staff_writes",
+      "breakpoints": true
     }
   ]
 }

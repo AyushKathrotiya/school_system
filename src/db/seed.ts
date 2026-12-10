@@ -125,15 +125,27 @@ async function main() {
     address: `${(roll * 7) % 300 + 1}, Shanti Nagar, Mira Road (E), Thane 401107`,
   });
 
+  // Generated filler names must never repeat a mockup name (e.g. a second "Aarav Patel") or each other.
+  const used = new Set(["Aarav Patel", "Riya Patel", "Riya Thakkar", "Dev Solanki", ...named7B.map(([f, l]) => `${f} ${l}`)]);
+  const filler = (i: number, j: number): [string, string] => {
+    for (let k = 0; ; k++) {
+      const name: [string, string] = [FIRST[(i + k) % FIRST.length], LAST[(j + k * 3) % LAST.length]];
+      if (!used.has(name.join(" "))) {
+        used.add(name.join(" "));
+        return name;
+      }
+    }
+  };
+
   for (let roll = 1; roll <= 40; roll++) {
     if (roll === 12) studentValues.push(mk("7-B", 12, "Aarav", "Patel", "blue"));
     else if (roll <= 11) studentValues.push(mk("7-B", roll, ...named7B[roll - 1]));
-    else studentValues.push(mk("7-B", roll, FIRST[(roll * 3) % FIRST.length], LAST[(roll * 7) % LAST.length], HOUSES[roll % 4]));
+    else studentValues.push(mk("7-B", roll, ...filler(roll * 3, roll * 7), HOUSES[roll % 4]));
   }
   const fill = (classKey: string, count: number, special: Record<number, [string, string, (typeof HOUSES)[number]]> = {}) => {
     for (let roll = 1; roll <= count; roll++) {
       const sp = special[roll];
-      studentValues.push(sp ? mk(classKey, roll, ...sp) : mk(classKey, roll, FIRST[(roll * 5 + classKey.length) % FIRST.length], LAST[(roll * 11 + count) % LAST.length], HOUSES[(roll + 1) % 4]));
+      studentValues.push(sp ? mk(classKey, roll, ...sp) : mk(classKey, roll, ...filler(roll * 5 + classKey.length, roll * 11 + count), HOUSES[(roll + 1) % 4]));
     }
   };
   fill("3-A", 30, { 8: ["Riya", "Patel", "green"] });

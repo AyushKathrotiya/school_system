@@ -62,3 +62,29 @@ body {
 .animate-pop {
   animation: pop 0.45s ease-out both;
 }
+
+/* ---------- Office management screens: deliberately plain HTML (backend-first, see D-012) ---------- */
+.office { font-size: 14px; }
+.office h1 { font-size: 1.35rem; font-weight: 700; color: var(--color-primary); margin-bottom: 0.75rem; }
+.office h2 { font-size: 1.05rem; font-weight: 600; margin: 1.25rem 0 0.5rem; }
+.office a:not(.btn) { color: var(--color-primary); text-decoration: underline; }
+.office table { width: 100%; border-collapse: collapse; background: white; }
+.office th, .office td { border: 1px solid var(--color-line); padding: 4px 8px; text-align: left; vertical-align: top; }
+.office th { background: var(--color-soft); font-weight: 600; }
+.office input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+.office select, .office textarea {
+  border: 1px solid #c5cddc; border-radius: 6px; padding: 4px 8px; background: white; min-width: 0;
+}
+.office label { display: inline-flex; flex-direction: column; gap: 2px; margin-right: 12px; font-size: 13px; color: var(--color-muted); }
+.office label.inline { flex-direction: row; align-items: center; gap: 6px; color: var(--color-ink); }
+.office fieldset { border: 1px solid var(--color-line); border-radius: 8px; padding: 8px 12px; margin-bottom: 8px; background: white; }
+.office legend { font-weight: 600; padding: 0 4px; }
+.office .btn { display: inline-block; background: var(--color-primary); color: white; border-radius: 6px; padding: 5px 12px; font-weight: 500; }
+.office .btn:disabled { opacity: 0.6; }
+.office .btn-danger { background: var(--color-danger); }
+.office .btn-light { background: white; color: var(--color-primary); border: 1px solid var(--color-primary); }
+.office .muted { color: var(--color-muted); }
+@media print {
+  .office nav, .office .no-print { display: none !important; }
+  .office { background: white; }
+}

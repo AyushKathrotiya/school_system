@@ -248,6 +248,7 @@ export async function getSessionSummary(user: UserContext, sessionId: string) {
     const records = await tx
       .select({
         status: attendanceRecords.status,
+        reason: attendanceRecords.reason,
         studentId: students.id,
         rollNo: students.rollNo,
         firstName: students.firstName,
@@ -269,7 +270,7 @@ export async function getSessionSummary(user: UserContext, sessionId: string) {
       present: records.filter((r) => r.status === "present" || r.status === "late").length,
       absentees: records
         .filter((r) => r.status === "absent" || r.status === "leave")
-        .map((r) => ({ id: r.studentId, rollNo: r.rollNo, name: `${r.firstName} ${r.lastName}`, house: r.house })),
+        .map((r) => ({ id: r.studentId, rollNo: r.rollNo, name: `${r.firstName} ${r.lastName}`, house: r.house, reason: r.reason })),
       notifyMode: (school?.settings as SchoolSettings | undefined)?.notifyMode ?? "all",
     };
   });

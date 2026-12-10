@@ -285,6 +285,8 @@ export const attendanceRecords = pgTable(
       .references(() => students.id),
     status: attendanceStatusEnum("status").notNull(),
     reason: absenceReasonEnum("reason"),
+    /** free-text note, required by the app when the office corrects a past day */
+    note: text("note"),
     updatedBy: uuid("updated_by")
       .notNull()
       .references(() => users.id),
@@ -306,6 +308,7 @@ export const attendanceAudit = pgTable("attendance_audit", {
   newStatus: attendanceStatusEnum("new_status").notNull(),
   oldReason: absenceReasonEnum("old_reason"),
   newReason: absenceReasonEnum("new_reason"),
+  note: text("note"),
   changedBy: uuid("changed_by").notNull(),
   changedAt: timestamp("changed_at", { withTimezone: true }).notNull().defaultNow(),
 });

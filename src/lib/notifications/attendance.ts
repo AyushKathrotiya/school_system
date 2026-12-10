@@ -20,7 +20,8 @@ import {
   type SchoolSettings,
 } from "@/db/schema";
 import type { DB } from "@/lib/db";
-import { formatTime, getT } from "@/lib/i18n";
+import { formatDate, formatTime, getT } from "@/lib/i18n";
+import { todayIST } from "@/lib/dates";
 import { sendPushToUser, type PushPayload } from "./push";
 
 export type AttendanceNotifyResult = { created: number; pushed: number; skipped: number };
@@ -46,6 +47,7 @@ export async function notifyAttendanceSession(db: DB, sessionId: string, send: S
 
   const settings = session.settings as SchoolSettings;
   const className = `${session.grade}-${session.section}`;
+  const isPast = session.date < todayIST();
 
   const rows = await db
     .select({
@@ -92,8 +94,21 @@ export async function notifyAttendanceSession(db: DB, sessionId: string, send: S
       className,
       time: formatTime(r.updatedAt, r.locale),
     };
-    const title = (isCorrection ? t("correctionPrefix") : "") + t(`${r.status}Title`, vars);
-    const body = t(`${r.status}Body`, vars);
+    let title: string;
+    let body: string;
+    if (isPast) {
+      // The office marked or corrected an earlier day: say which day, never "today".
+      const pastVars = {
+        ...vars,
+        date: formatDate(session.date, r.locale, { day: "numeric", month: "short" }),
+        status: getT(r.locale, "common")(`status.${r.status}`),
+      };
+      title = t("pastTitle", pastVars);
+      body = t("pastBody", pastVars);
+    } else {
+      title = (isCorrection ? t("correctionPrefix") : "") + t(`${r.status}Title`, vars);
+      body = t(`${r.status}Body`, vars);
+    }
 
     const [n] = await db
       .insert(notifications)

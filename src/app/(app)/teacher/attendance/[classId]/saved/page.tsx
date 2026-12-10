@@ -11,6 +11,7 @@ import { Card } from "@/components/ui/card";
 import { asHouse } from "@/components/ui/house";
 import { IconBell, IconCheck, IconSave } from "@/components/ui/icons";
 import { ScreenSkeleton } from "@/components/ui/skeleton";
+import { ReasonSelect } from "@/components/attendance/reason-select";
 
 export const metadata: Metadata = { title: "Attendance saved" };
 
@@ -35,6 +36,12 @@ async function Content({ searchParams }: { searchParams: Promise<Record<string, 
   const t = getT(L, "saved");
   const tc = getT(L, "common");
   const date = formatDate(s.date, L, { day: "numeric", month: "short" });
+  const reasonLabels = {
+    none: tc("reasons.none"),
+    sick: tc("reasons.sick"),
+    informed: tc("reasons.informed"),
+    not_informed: tc("reasons.not_informed"),
+  };
   const pct = s.total ? Math.round((s.present / s.total) * 100) : 0;
 
   return (
@@ -65,7 +72,10 @@ async function Content({ searchParams }: { searchParams: Promise<Record<string, 
         </Card>
 
         <Card className="mt-3">
-          <p className="mb-2 text-sm font-medium text-muted">{t("absentToday")}</p>
+          <p className="mb-2 text-sm font-medium text-muted">
+            {t("absentToday")}
+            {s.absentees.length > 0 && <span className="font-normal"> · {t("reasonHint")}</span>}
+          </p>
           {s.absentees.length === 0 && <p className="text-sm">{t("nobodyAbsent")}</p>}
           <ul className="space-y-2">
             {s.absentees.map((a) => {
@@ -80,6 +90,7 @@ async function Content({ searchParams }: { searchParams: Promise<Record<string, 
                       {house && ` · ${tc("house", { house: tc(`houses.${house}`) })}`}
                     </span>
                   </span>
+                  <ReasonSelect sessionId={s.id} studentId={a.id} value={a.reason} labels={reasonLabels} />
                 </li>
               );
             })}

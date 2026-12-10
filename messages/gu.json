@@ -12,11 +12,37 @@
     "classLabel": "ધોરણ {name}",
     "rollNo": "રોલ {roll}",
     "house": "{house} હાઉસ",
-    "houses": { "red": "રેડ", "blue": "બ્લૂ", "green": "ગ્રીન", "yellow": "યલો" },
-    "status": { "present": "હાજર", "absent": "ગેરહાજર", "late": "મોડા", "leave": "રજા" },
-    "languages": { "en": "English", "hi": "हिंदी", "gu": "ગુજરાતી" }
+    "houses": {
+      "red": "રેડ",
+      "blue": "બ્લૂ",
+      "green": "ગ્રીન",
+      "yellow": "યલો"
+    },
+    "status": {
+      "present": "હાજર",
+      "absent": "ગેરહાજર",
+      "late": "મોડા",
+      "leave": "રજા"
+    },
+    "languages": {
+      "en": "English",
+      "hi": "हिंदी",
+      "gu": "ગુજરાતી"
+    },
+    "reasons": {
+      "none": "કારણ…",
+      "sick": "બીમારીની રજા",
+      "informed": "જાણ કરી",
+      "not_informed": "જાણ નથી કરી"
+    }
   },
-  "tabs": { "home": "હોમ", "attendance": "હાજરી", "materials": "અભ્યાસ સામગ્રી", "notices": "સૂચનાઓ", "profile": "પ્રોફાઇલ" },
+  "tabs": {
+    "home": "હોમ",
+    "attendance": "હાજરી",
+    "materials": "અભ્યાસ સામગ્રી",
+    "notices": "સૂચનાઓ",
+    "profile": "પ્રોફાઇલ"
+  },
   "login": {
     "title": "લોગિન",
     "subtitle": "વાલીઓ, શિક્ષકો અને સ્કૂલ ઓફિસ માટે",
@@ -51,7 +77,11 @@
     }
   },
   "teacher": {
-    "greeting": { "morning": "સુપ્રભાત,", "afternoon": "નમસ્તે,", "evening": "શુભ સાંજ," },
+    "greeting": {
+      "morning": "સુપ્રભાત,",
+      "afternoon": "નમસ્તે,",
+      "evening": "શુભ સાંજ,"
+    },
     "classTeacherOf": "વર્ગ શિક્ષક · {name}",
     "periodsToday": "આજના વર્ગો",
     "marked": "હાજરી થઈ",
@@ -62,7 +92,12 @@
     "markNow": "હમણાં ભરો",
     "holiday": "આજે રજા છે: {name}. હાજરીની જરૂર નથી.",
     "sunday": "આજે રવિવાર છે. હાજરીની જરૂર નથી.",
-    "quick": { "markAttendance": "હાજરી ભરો", "uploadMaterial": "સામગ્રી અપલોડ કરો", "myStudents": "મારા વિદ્યાર્થીઓ", "sendNotice": "સૂચના મોકલો" }
+    "quick": {
+      "markAttendance": "હાજરી ભરો",
+      "uploadMaterial": "સામગ્રી અપલોડ કરો",
+      "myStudents": "મારા વિદ્યાર્થીઓ",
+      "sendNotice": "સૂચના મોકલો"
+    }
   },
   "attendance": {
     "title": "ધોરણ {name} · હાજરી",
@@ -76,7 +111,10 @@
     "update": "હાજરી અપડેટ કરો",
     "saving": "સેવ થઈ રહ્યું છે…",
     "notAllowedDay": "આજે હાજરી ભરી શકાતી નથી ({reason}).",
-    "errors": { "generic": "સેવ થઈ શક્યું નહીં. કૃપા કરીને ઇન્ટરનેટ તપાસો અને ફરી પ્રયાસ કરો.", "forbidden": "આ વર્ગ તમને સોંપાયેલ નથી." }
+    "errors": {
+      "generic": "સેવ થઈ શક્યું નહીં. કૃપા કરીને ઇન્ટરનેટ તપાસો અને ફરી પ્રયાસ કરો.",
+      "forbidden": "આ વર્ગ તમને સોંપાયેલ નથી."
+    }
   },
   "saved": {
     "title": "હાજરી સેવ થઈ ગઈ!",
@@ -90,7 +128,8 @@
     "records": "સ્કૂલના રેકોર્ડમાં સેવ થઈ ગયું.",
     "noRegister": "રજિસ્ટરની જરૂર નથી.",
     "backHome": "હોમ પર જાઓ",
-    "edit": "હાજરીમાં સુધારો કરો"
+    "edit": "હાજરીમાં સુધારો કરો",
+    "reasonHint": "કારણ પસંદ કરો (વૈકલ્પિક)"
   },
   "parent": {
     "greeting": "નમસ્તે,",
@@ -108,7 +147,10 @@
     "enablePushBody": "હાજરી ભરાતાં જ આ ફોન પર જાણ મેળવો.",
     "enablePushButton": "ચાલુ કરો"
   },
-  "notifications": { "title": "સૂચનાઓ", "empty": "હજી કોઈ સૂચના નથી." },
+  "notifications": {
+    "title": "સૂચનાઓ",
+    "empty": "હજી કોઈ સૂચના નથી."
+  },
   "profile": {
     "title": "પ્રોફાઇલ",
     "language": "એપની ભાષા",
@@ -145,6 +187,8 @@
     "lateBody": "{name} આજે ધોરણ {className} માં {time} વાગ્યે મોડા નોંધાયા.",
     "leaveTitle": "📝 {firstName} આજે રજા પર છે",
     "leaveBody": "{name} આજે ધોરણ {className} માં રજા પર નોંધાયા છે.",
-    "correctionPrefix": "સુધારો: "
+    "correctionPrefix": "સુધારો: ",
+    "pastTitle": "📝 {firstName} ની હાજરી અપડેટ થઈ",
+    "pastBody": "વર્ગ {className} માં {date} માટે {name} ની હાજરી {status} માં બદલવામાં આવી છે."
   }
 }

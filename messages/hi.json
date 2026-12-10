@@ -12,11 +12,37 @@
     "classLabel": "कक्षा {name}",
     "rollNo": "रोल {roll}",
     "house": "{house} हाउस",
-    "houses": { "red": "रेड", "blue": "ब्लू", "green": "ग्रीन", "yellow": "येलो" },
-    "status": { "present": "उपस्थित", "absent": "अनुपस्थित", "late": "देर से", "leave": "छुट्टी" },
-    "languages": { "en": "English", "hi": "हिंदी", "gu": "ગુજરાતી" }
+    "houses": {
+      "red": "रेड",
+      "blue": "ब्लू",
+      "green": "ग्रीन",
+      "yellow": "येलो"
+    },
+    "status": {
+      "present": "उपस्थित",
+      "absent": "अनुपस्थित",
+      "late": "देर से",
+      "leave": "छुट्टी"
+    },
+    "languages": {
+      "en": "English",
+      "hi": "हिंदी",
+      "gu": "ગુજરાતી"
+    },
+    "reasons": {
+      "none": "कारण…",
+      "sick": "बीमारी की छुट्टी",
+      "informed": "सूचित किया",
+      "not_informed": "सूचित नहीं किया"
+    }
   },
-  "tabs": { "home": "होम", "attendance": "हाज़िरी", "materials": "पढ़ाई सामग्री", "notices": "सूचनाएँ", "profile": "प्रोफ़ाइल" },
+  "tabs": {
+    "home": "होम",
+    "attendance": "हाज़िरी",
+    "materials": "पढ़ाई सामग्री",
+    "notices": "सूचनाएँ",
+    "profile": "प्रोफ़ाइल"
+  },
   "login": {
     "title": "लॉगिन",
     "subtitle": "अभिभावकों, शिक्षकों और स्कूल ऑफ़िस के लिए",
@@ -51,7 +77,11 @@
     }
   },
   "teacher": {
-    "greeting": { "morning": "सुप्रभात,", "afternoon": "नमस्ते,", "evening": "शुभ संध्या," },
+    "greeting": {
+      "morning": "सुप्रभात,",
+      "afternoon": "नमस्ते,",
+      "evening": "शुभ संध्या,"
+    },
     "classTeacherOf": "क्लास टीचर · {name}",
     "periodsToday": "आज की कक्षाएँ",
     "marked": "हाज़िरी हुई",
@@ -62,7 +92,12 @@
     "markNow": "अभी लगाएँ",
     "holiday": "आज छुट्टी है: {name}। हाज़िरी की ज़रूरत नहीं।",
     "sunday": "आज रविवार है। हाज़िरी की ज़रूरत नहीं।",
-    "quick": { "markAttendance": "हाज़िरी लगाएँ", "uploadMaterial": "सामग्री अपलोड करें", "myStudents": "मेरे विद्यार्थी", "sendNotice": "सूचना भेजें" }
+    "quick": {
+      "markAttendance": "हाज़िरी लगाएँ",
+      "uploadMaterial": "सामग्री अपलोड करें",
+      "myStudents": "मेरे विद्यार्थी",
+      "sendNotice": "सूचना भेजें"
+    }
   },
   "attendance": {
     "title": "कक्षा {name} · हाज़िरी",
@@ -76,7 +111,10 @@
     "update": "हाज़िरी अपडेट करें",
     "saving": "सेव हो रहा है…",
     "notAllowedDay": "आज हाज़िरी नहीं लगाई जा सकती ({reason})।",
-    "errors": { "generic": "सेव नहीं हो सका। कृपया इंटरनेट जाँचें और फिर कोशिश करें।", "forbidden": "यह कक्षा आपको नहीं दी गई है।" }
+    "errors": {
+      "generic": "सेव नहीं हो सका। कृपया इंटरनेट जाँचें और फिर कोशिश करें।",
+      "forbidden": "यह कक्षा आपको नहीं दी गई है।"
+    }
   },
   "saved": {
     "title": "हाज़िरी सेव हो गई!",
@@ -90,7 +128,8 @@
     "records": "स्कूल रिकॉर्ड में सेव हो गया।",
     "noRegister": "रजिस्टर की ज़रूरत नहीं।",
     "backHome": "होम पर जाएँ",
-    "edit": "हाज़िरी में सुधार करें"
+    "edit": "हाज़िरी में सुधार करें",
+    "reasonHint": "कारण चुनें (वैकल्पिक)"
   },
   "parent": {
     "greeting": "नमस्ते,",
@@ -108,7 +147,10 @@
     "enablePushBody": "हाज़िरी लगते ही इस फ़ोन पर सूचना पाएँ।",
     "enablePushButton": "चालू करें"
   },
-  "notifications": { "title": "सूचनाएँ", "empty": "अभी कोई सूचना नहीं।" },
+  "notifications": {
+    "title": "सूचनाएँ",
+    "empty": "अभी कोई सूचना नहीं।"
+  },
   "profile": {
     "title": "प्रोफ़ाइल",
     "language": "ऐप की भाषा",
@@ -145,6 +187,8 @@
     "lateBody": "{name} आज कक्षा {className} में {time} बजे देर से दर्ज हुए।",
     "leaveTitle": "📝 {firstName} आज छुट्टी पर हैं",
     "leaveBody": "{name} आज कक्षा {className} में छुट्टी पर दर्ज हुए हैं।",
-    "correctionPrefix": "सुधार: "
+    "correctionPrefix": "सुधार: ",
+    "pastTitle": "📝 {firstName} की उपस्थिति अपडेट हुई",
+    "pastBody": "कक्षा {className} में {date} के लिए {name} की उपस्थिति {status} में बदली गई है।"
   }
 }

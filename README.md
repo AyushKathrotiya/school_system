@@ -15,13 +15,17 @@ Requirements: Node 22, Docker (or a local PostgreSQL 16 + Redis 7).
 
 ```bash
 cp .env.example .env          # then: npm run vapid  -> paste the keys into .env
-docker compose up -d          # postgres, redis, minio
+docker compose up -d          # postgres, redis, minio, mailpit (dev inbox: http://localhost:8025)
 npm install
 npm run db:migrate
 npm run db:seed               # demo data from the mockups
 npm run dev                   # http://localhost:3000
 npm run worker                # in a second terminal: sends parent notifications
 ```
+
+### Email in development
+
+Every email the app sends (setup codes to staff with an email address, "forgot password" alerts to the office) is caught by **Mailpit**, which is free and runs in docker compose. Open http://localhost:8025 to read them. Nothing reaches a real inbox. In production, set `SMTP_URL` to the school's mail provider; leave it empty to switch email off.
 
 ### Demo logins (password `School@123`)
 

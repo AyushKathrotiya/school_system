@@ -6,6 +6,8 @@ export const NOTIFICATIONS_QUEUE = "notifications";
 
 export type NotificationJobs = {
   "attendance.notify": { sessionId: string };
+  /** carries only the request id: no secrets are ever put in Redis job data */
+  "mail.help_request": { requestId: string };
 };
 
 const g = globalThis as unknown as { notificationsQueue?: Queue };
@@ -34,4 +36,9 @@ export function notificationsQueue(): Queue {
  */
 export async function enqueueAttendanceNotify(sessionId: string) {
   await notificationsQueue().add("attendance.notify", { sessionId } satisfies NotificationJobs["attendance.notify"]);
+}
+
+/** Email the office about a "forgot password" request (sent by the worker). */
+export async function enqueueHelpRequestMail(requestId: string) {
+  await notificationsQueue().add("mail.help_request", { requestId } satisfies NotificationJobs["mail.help_request"], { jobId: `help-${requestId}` });
 }

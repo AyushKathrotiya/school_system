@@ -102,7 +102,7 @@ const helpIpKey = (ip: string) => `pwhelp:ip:${ip}`;
  * which numbers have accounts); a request is stored only for an active account, at most one open
  * request per account.
  */
-export async function requestPasswordHelp(identifier: string, ip: string): Promise<void> {
+export async function requestPasswordHelp(identifier: string, ip: string, onCreated: (requestId: string) => Promise<void> = async () => {}): Promise<void> {
   const n = await redis.incr(helpIpKey(ip));
   if (n === 1) await redis.expire(helpIpKey(ip), 3600);
   if (n > 5) return;
@@ -118,5 +118,6 @@ export async function requestPasswordHelp(identifier: string, ip: string): Promi
     .from(passwordHelpRequests)
     .where(and(eq(passwordHelpRequests.userId, u.id), isNull(passwordHelpRequests.resolvedAt)));
   if (open) return;
-  await systemDb.insert(passwordHelpRequests).values({ schoolId: u.schoolId, userId: u.id, ip });
+  const [row] = await systemDb.insert(passwordHelpRequests).values({ schoolId: u.schoolId, userId: u.id, ip }).returning({ id: passwordHelpRequests.id });
+  await onCreated(row.id).catch((e) => console.error("password help: could not queue office email", e));
 }

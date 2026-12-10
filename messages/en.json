@@ -212,7 +212,8 @@
       "inactive": "This account is not active. Please contact the school office.",
       "required": "Please fill in all the fields."
     },
-    "whatsapp": "{school}: your setup code is {code}. Open {url}, enter your mobile number and this code, then choose your own password. The code works once and is valid for 30 days."
+    "whatsapp": "{school}: your setup code is {code}. Open {url}, enter your mobile number and this code, then choose your own password. The code works once and is valid for 30 days.",
+    "emailSubject": "Your setup code for the {school} app"
   },
   "forgot": {
     "title": "Forgot password?",

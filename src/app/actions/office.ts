@@ -10,6 +10,7 @@ import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/auth/session";
 import { codeSecret, type CodeSecret } from "@/lib/auth/setup-message";
+import { mailSetupCode } from "@/lib/notifications/office-mail";
 import { ServiceError } from "@/lib/services/common";
 import * as accounts from "@/lib/services/accounts";
 import * as classesSvc from "@/lib/services/classes";
@@ -49,6 +50,17 @@ async function run(fn: () => Promise<Omit<NonNullable<ActionState>, "ok"> | stri
 
 // ---------- Accounts ----------
 
+/** Email the code to the person's own registered address too, when they have one (D-019). */
+async function emailNote(i: accounts.IssuedCode): Promise<string> {
+  if (!i.email) return "";
+  try {
+    return (await mailSetupCode(i)) ? ` Also emailed to ${i.email}.` : "";
+  } catch (e) {
+    console.error("setup code email failed", e);
+    return ` Could not email ${i.email}: give the code another way.`;
+  }
+}
+
 export async function createAccountAction(_p: ActionState, f: FormData): Promise<ActionState> {
   const me = await office();
   return run(async () => {
@@ -61,7 +73,7 @@ export async function createAccountAction(_p: ActionState, f: FormData): Promise
       title: opt(f, "title"),
       preferredLanguage: (str(f, "language") || "en") as Language,
     });
-    return { message: `Account created for ${res.name}.`, secret: codeSecret(res) };
+    return { message: `Account created for ${res.name}.${await emailNote(res)}`, secret: codeSecret(res) };
   });
 }
 
@@ -75,7 +87,7 @@ export async function issueCodeAction(id: string): Promise<ActionState> {
   const me = await office();
   return run(async () => {
     const issued = await accounts.issueCode(me, id);
-    return { message: `New setup code for ${issued.name}. Any earlier code no longer works.`, secret: codeSecret(issued) };
+    return { message: `New setup code for ${issued.name}. Any earlier code no longer works.${await emailNote(issued)}`, secret: codeSecret(issued) };
     // No page refresh: it would remove the help-request row and, with it, the code shown once.
   }, { refresh: false });
 }

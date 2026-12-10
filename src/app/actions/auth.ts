@@ -19,6 +19,7 @@ import {
 } from "@/lib/auth/session";
 import { getT, isLocale, LOCALE_COOKIE } from "@/lib/i18n";
 import { redeemSetupCode, requestPasswordHelp } from "@/lib/auth/setup-code";
+import { enqueueHelpRequestMail } from "@/lib/queue";
 import type { Language } from "@/db/schema";
 
 /** `values` echoes what was typed (not passwords), so the form keeps it after an error. */
@@ -174,6 +175,6 @@ export async function forgotPasswordAction(_prev: FormState, form: FormData): Pr
   const locale = await preLoginLocale();
   const t = getT(locale, "forgot");
   const identifier = String(form.get("identifier") ?? "");
-  if (identifier.trim()) await requestPasswordHelp(identifier, clientIp(await headers()));
+  if (identifier.trim()) await requestPasswordHelp(identifier, clientIp(await headers()), enqueueHelpRequestMail);
   return { ok: true, message: t("done") };
 }

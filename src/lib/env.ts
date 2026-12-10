@@ -7,6 +7,8 @@ const schema = z.object({
   VAPID_PUBLIC_KEY: z.string().default(""),
   VAPID_PRIVATE_KEY: z.string().default(""),
   VAPID_SUBJECT: z.string().default("mailto:pgvoraschool@gmail.com"),
+  SMTP_URL: z.string().default(""),
+  MAIL_FROM: z.string().default("Pravinkumar G. Vora School <no-reply@pgvora.test>"),
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
 });
 

@@ -91,6 +91,7 @@ export async function createAccount(user: UserContext, input: NewAccount): Promi
       name: clean(input.name)!,
       loginId: phone ?? normalizeEmail(input.email) ?? "",
       phone,
+      email: normalizeEmail(input.email),
       preferredLanguage: input.preferredLanguage ?? "en",
     };
   });
@@ -156,7 +157,7 @@ export async function updateAccount(user: UserContext, id: string, patch: { name
   });
 }
 
-export type IssuedCode = { code: string; expiresAt: Date; name: string; loginId: string; phone: string | null; preferredLanguage: Language };
+export type IssuedCode = { code: string; expiresAt: Date; name: string; loginId: string; phone: string | null; email: string | null; preferredLanguage: Language };
 
 /**
  * Give someone a new one-time setup code: first login, lost slip, or forgotten password.
@@ -177,7 +178,7 @@ export async function issueCode(user: UserContext, id: string): Promise<IssuedCo
       .set({ resolvedAt: new Date(), resolvedBy: user.id, resolution: "code_issued" })
       .where(and(eq(passwordHelpRequests.userId, id), isNull(passwordHelpRequests.resolvedAt)));
     await audit(tx, user, "account.setup_code", "user", id);
-    return { code, expiresAt, name: t.name, loginId: t.phone ?? t.email ?? "", phone: t.phone, preferredLanguage: t.preferredLanguage };
+    return { code, expiresAt, name: t.name, loginId: t.phone ?? t.email ?? "", phone: t.phone, email: t.email, preferredLanguage: t.preferredLanguage };
   });
 }
 

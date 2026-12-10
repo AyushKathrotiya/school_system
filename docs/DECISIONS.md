@@ -4,6 +4,8 @@ Choices made with Ayush and the school. Newest first.
 
 | # | Date | Decision | Why / notes |
 | --- | --- | --- | --- |
+| D-011 | 2026-12-10 | **Board: Maharashtra State Board (SSC)**, with Pre-primary, Primary and Secondary sections. **Marathi not added for now.** | Confirmed by Ayush. |
+| D-010 | 2026-12-10 | **Official logo** supplied by Ayush (watermark removed). Full logo with motto on login/landing; emblem-only crop for headers, favicon and app icons (the motto is unreadable at small sizes). | Replaces the temporary "PGV" shield. |
 | D-009 | 2026-12-10 | **Parent alerts are de-duplicated per student + guardian + record version.** Re-saving with no changes or a retried job sends nothing; a changed status sends exactly one "Correction:" alert. | Meets NTF-06; covered by tests. |
 | D-008 | 2026-12-10 | **i18n:** next-intl's `createTranslator` with the locale taken from the user's saved preference (pre-login: a cookie), not from the URL. Server components translate and pass strings to client components. | Works cleanly with Cache Components and keeps client bundles small. Hindi/Gujarati text still needs native-speaker review (I18N-07). |
 | D-007 | 2026-12-10 | **Next.js 16 with Cache Components on.** Screens that need the logged-in user render inside `<Suspense>`, with skeleton loaders. | Cache Components becomes the default in the next major version, so we start with it. The skeletons also help on slow 4G. |

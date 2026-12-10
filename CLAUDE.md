@@ -20,9 +20,10 @@
 | Address | Mira Road (E), Thane – 401 107, Maharashtra |
 | Phone / email | 022 2811 0819 · 022 2812 6375 · pgvoraschool@gmail.com |
 | Motto | "Knowledge is Strength Supreme" |
-| Logo | Only a low-res signboard photo so far (`docs/assets/school-signboard-reference.png`). **Need the original high-res logo file.** Until then the app uses a "PGV" text badge. |
+| Board & sections | **Maharashtra State Board (SSC)**. Sections: **Pre-primary, Primary and Secondary** (exact class list to confirm: Nursery/Jr. KG/Sr. KG to Std 10) |
+| Logo | Provided by Ayush on 2026-12-10 (`docs/assets/school-logo-original.png`, watermark removed). Web versions: `public/logo.png` (full, with motto) and `public/logo-emblem.png` (emblem + trust ribbon, used for icons and headers). Re-generate icons with `node scripts/generate-icons.mjs`. |
 | School contact | Vaishali Ma'am (teacher at the school; first point of contact) |
-| Region | Mira Road, Thane, **Maharashtra**, India (parents use English, Hindi and Gujarati; Marathi to be confirmed) |
+| Region | Mira Road, Thane, **Maharashtra**, India (parents use English, Hindi and Gujarati) |
 | Product 1 | **Digital Attendance & School Management System** (Proposal 1) |
 | Product 2 | **Official School Website** (Proposal 2) |
 | Status | Proposal sent, first in-person meeting done, school shared requirements. Development starting. |
@@ -181,7 +182,7 @@ Fields shown when a teacher taps a student:
 ### 4.2 Pages
 1. **Home:** hero (school photo/illustration, tagline, "Admissions 2027–28" + "Take a Tour" buttons), **latest news ticker**, quick links (Admissions, Notices, Events, Parent Portal), upcoming events, notice board, stats strip (students, teachers, years, results), About snippet, footer.
 2. **About Us:** history, vision/mission, Principal's message, facilities, achievements.
-3. **Academics:** classes offered (Nursery to Class 10, to confirm), curriculum/board, school timings, academic calendar.
+3. **Academics:** sections offered (Pre-primary, Primary, Secondary; Maharashtra State Board, SSC), curriculum, school timings, academic calendar.
 4. **Notices & Events:** filterable list (All, Exams, Holidays, Events, Circulars, Admissions) with dates, category tags and PDF downloads; month calendar marking events/holidays; upcoming event cards.
 5. **Event Photo Gallery:** albums of past events (only school-approved photos), upcoming events listed.
 6. **Admissions:** 4-step process (Enquire → Apply → Interaction → Confirm), class & age eligibility table, documents required (birth certificate, Aadhaar of child and parents, previous school leaving certificate & report card, passport photos), **online enquiry form** (student name, class, parent name, mobile, message) that notifies the office, prospectus download.
@@ -436,8 +437,8 @@ Timetable, exam marks entry & auto report cards, transport/GPS tracking, library
 ---
 
 ## 13. Open questions (confirm with the school before/during build)
-1. ~~School name, address~~ (known: see §0). Still needed: **high-res logo**, **board** (Maharashtra SSC / CBSE / ICSE?), classes offered (Nursery–10?), school website domain wish.
-1a. Should **Marathi** be added as a 4th language (school is in Maharashtra)? The i18n setup supports adding it easily.
+1. ~~School name, address, logo, board~~ (known: see §0). Still needed: exact **class list per section** (e.g. Nursery, Jr. KG, Sr. KG, Std 1–10) and number of divisions, school website domain wish.
+1a. ~~Marathi as a 4th language?~~ Not now (Ayush, 2026-12-10). The i18n setup can add it later.
 2. Number of **students, classes/sections and teachers**.
 3. **House names** (are they just Red/Blue/Green/Yellow or named houses?).
 4. **Day-wise or period-wise** attendance? Who marks it (class teacher only or every subject teacher)?

@@ -6,7 +6,7 @@ import type { LoginSlip } from "@/lib/services/accounts";
 
 type Data = { school: { name: string; phone: string | null }; slips: LoginSlip[] };
 
-/** Generates slips on a button press (never on page load: printing again issues new passwords). */
+/** Generates slips on a button press (never on page load: printing again issues new setup codes). */
 export function LoginSlips({ classes, userId, appUrl }: { classes: { id: string; name: string }[]; userId?: string; appUrl: string }) {
   const [state, action, pending] = useActionState<ActionState, FormData>(loginSlipsAction, undefined);
   const data = state?.data as Data | undefined;
@@ -37,12 +37,17 @@ export function LoginSlips({ classes, userId, appUrl }: { classes: { id: string;
               <p><b>{s.name}</b>{s.children.length ? ` · Parent of ${s.children.join(", ")}` : ` · ${s.role}`}</p>
               <p>Website: <b>{appUrl.replace(/^https?:\/\//, "")}</b></p>
               <p>Login (mobile): <b className="text-base">{s.loginId}</b></p>
-              {s.tempPassword ? (
-                <p>Temporary password: <b className="font-mono text-base">{s.tempPassword}</b></p>
+              {s.setupCode ? (
+                <>
+                  <p>Setup code: <b className="font-mono text-lg tracking-wider">{s.setupCode.slice(0, 3)} {s.setupCode.slice(3)}</b></p>
+                  <p className="mt-1 text-xs">
+                    Open <b>{appUrl.replace(/^https?:\/\//, "")}/setup</b>, enter your mobile number and this code, then choose your own password.
+                    The code works once and is valid until {s.expiresAt ? new Date(s.expiresAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" }) : "-"}. Keep this slip private.
+                  </p>
+                </>
               ) : (
-                <p className="muted">Already using the app: use your own password. Forgot it? Ask the office.</p>
+                <p className="muted">Already using the app: log in with your own password. Forgot it? Tap &ldquo;Forgot password?&rdquo; on the login screen.</p>
               )}
-              <p className="mt-1 text-xs muted">You will be asked to choose your own password at first login. Keep this slip private.</p>
             </div>
           ))}
         </div>

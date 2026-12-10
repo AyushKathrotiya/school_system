@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { requireUser } from "@/lib/auth/session";
-import { listAccounts } from "@/lib/services/accounts";
-import { createAccountAction } from "@/app/actions/office";
+import { listAccounts, listHelpRequests } from "@/lib/services/accounts";
+import { createAccountAction, dismissHelpAction, issueCodeAction } from "@/app/actions/office";
 import { ActionForm } from "@/components/office/action-form";
 import { fmtDateTime, OfficePage } from "@/components/office/office-page";
 import type { Role } from "@/db/schema";
@@ -23,11 +23,38 @@ async function Accounts({ searchParams }: { searchParams: SP }) {
   const me = await requireUser(["admin", "principal"]);
   const sp = await searchParams;
   const role = (["admin", "principal", "teacher", "parent"] as const).find((r) => r === sp.role) as Role | undefined;
-  const rows = await listAccounts(me, { role, q: sp.q, limit: 500 });
+  const [rows, help] = await Promise.all([listAccounts(me, { role, q: sp.q, limit: 500 }), listHelpRequests(me)]);
   return (
     <>
       <h1>Accounts & logins</h1>
       <p className="mb-3"><Link className="btn" href="/admin/accounts/slips">Print login slips</Link></p>
+
+      <h2>Password help requests ({help.length})</h2>
+      {help.length === 0 ? (
+        <p className="muted mb-3">Nobody is waiting. When someone taps &ldquo;Forgot password?&rdquo; on the login screen, they appear here.</p>
+      ) : (
+        <>
+          <p className="muted mb-1">Call the person on their registered mobile to check it is really them, then give a setup code (or send it on WhatsApp to that number).</p>
+          <table className="mb-3">
+            <thead><tr><th>Asked at</th><th>Name</th><th>Login id</th><th></th></tr></thead>
+            <tbody>
+              {help.map((h) => (
+                <tr key={h.id}>
+                  <td>{fmtDateTime(h.createdAt)}</td>
+                  <td><Link href={`/admin/accounts/${h.userId}`}>{h.name}</Link> <span className="muted">({ROLE_LABEL[h.role]})</span></td>
+                  <td>{h.phone ?? h.email}</td>
+                  <td>
+                    <div className="flex flex-wrap gap-2">
+                      <ActionForm action={issueCodeAction.bind(null, h.userId)} submit="Give setup code" />
+                      <ActionForm action={dismissHelpAction.bind(null, h.id)} submit="Dismiss" confirm="Dismiss this request without giving a code?" />
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </>
+      )}
 
       <h2>Create a login</h2>
       <p className="muted mb-1">Parents are usually created when you add a student or import a class. Use this for teachers and office staff.</p>
@@ -66,7 +93,7 @@ async function Accounts({ searchParams }: { searchParams: SP }) {
               <td><Link href={`/admin/accounts/${u.id}`}>{u.name}</Link></td>
               <td>{ROLE_LABEL[u.role]}{u.title ? ` · ${u.title}` : ""}</td>
               <td>{u.phone ?? u.email}</td>
-              <td>{!u.isActive ? "Deactivated" : !u.lastLoginAt ? "Never logged in" : u.mustChangePassword ? "Temporary password" : "Active"}</td>
+              <td>{!u.isActive ? "Deactivated" : !u.passwordSetAt ? "Not set up yet" : !u.lastLoginAt ? "Never logged in" : "Active"}</td>
               <td>{fmtDateTime(u.lastLoginAt)}</td>
             </tr>
           ))}

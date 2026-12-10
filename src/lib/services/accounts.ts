@@ -1,15 +1,17 @@
 /**
  * Accounts (office only): create logins, reset passwords, deactivate, print login slips.
  *
- * Passwords: the office never chooses or sees a permanent password. New accounts get a random
- * temporary password; it is shown ONCE (on screen or on a printed login slip) and the user must
- * change it at first login. Only scrypt hashes are stored.
+ * Passwords (D-015): the office never chooses or sees anyone's password. New accounts start with no
+ * usable password; the office gives a one-time 6-digit SETUP CODE (screen, printed slip or WhatsApp),
+ * and the user picks their own password with it on /setup. Forgot password works the same way.
+ * Only scrypt hashes are stored.
  */
 import { and, asc, eq, ilike, inArray, isNull, or, sql, type SQL } from "drizzle-orm";
-import { classes, schools, studentGuardians, students, users, type Language, type Role } from "@/db/schema";
+import { classes, passwordHelpRequests, schools, studentGuardians, students, users, type Language, type Role } from "@/db/schema";
 import type { Tx, UserContext } from "@/lib/db";
 import { parseIdentifier } from "@/lib/auth/identifier";
-import { generateTempPassword, hashPassword } from "@/lib/auth/password";
+import { hashPassword, randomSecret } from "@/lib/auth/password";
+import { issueSetupCode } from "@/lib/auth/setup-code";
 import { revokeSessions } from "@/lib/auth/revoke";
 import { audit, clean, ServiceError, staffTx } from "./common";
 
@@ -32,9 +34,9 @@ export function normalizeEmail(v: string | null | undefined, field = "email"): s
   return id.email;
 }
 
-/** A hash nobody knows the password for: used until a login slip issues a real temporary password. */
+/** A hash nobody knows the password for: the account can only be opened with a setup code. */
 async function unusableHash() {
-  return hashPassword(`${generateTempPassword()}-${crypto.randomUUID()}`);
+  return hashPassword(randomSecret());
 }
 
 export type NewAccount = {
@@ -46,8 +48,8 @@ export type NewAccount = {
   preferredLanguage?: Language;
 };
 
-/** Validates and inserts a user inside an existing office transaction. */
-export async function insertAccount(tx: Tx, user: UserContext, input: NewAccount, opts: { withPassword: boolean }) {
+/** Validates and inserts a user inside an existing office transaction (optionally with a setup code). */
+export async function insertAccount(tx: Tx, user: UserContext, input: NewAccount, opts: { withCode: boolean }) {
   const name = clean(input.name);
   if (!name) throw new ServiceError("invalid", "Name is required.", "name");
   if (!ROLES.includes(input.role)) throw new ServiceError("invalid", "Unknown role.", "role");
@@ -58,7 +60,6 @@ export async function insertAccount(tx: Tx, user: UserContext, input: NewAccount
   }
   if (!phone && !email) throw new ServiceError("invalid", "Enter a mobile number or an email to log in with.", "phone");
 
-  const tempPassword = opts.withPassword ? generateTempPassword() : null;
   const [row] = await tx
     .insert(users)
     .values({
@@ -69,17 +70,30 @@ export async function insertAccount(tx: Tx, user: UserContext, input: NewAccount
       email,
       title: clean(input.title),
       preferredLanguage: input.preferredLanguage ?? "en",
-      passwordHash: tempPassword ? await hashPassword(tempPassword) : await unusableHash(),
-      mustChangePassword: true,
+      passwordHash: await unusableHash(),
+      mustChangePassword: false,
     })
     .returning({ id: users.id });
   await audit(tx, user, "account.create", "user", row.id, { role: input.role, name });
-  return { id: row.id, tempPassword };
+  const setup = opts.withCode ? await issueSetupCode(tx, row.id) : null;
+  return { id: row.id, setup };
 }
 
-/** Create a login. Returns the temporary password to show once. */
-export async function createAccount(user: UserContext, input: NewAccount) {
-  return staffTx(user, (tx) => insertAccount(tx, user, input, { withPassword: true }));
+/** Create a login. Returns the one-time setup code to give to the person. */
+export async function createAccount(user: UserContext, input: NewAccount): Promise<IssuedCode & { id: string }> {
+  return staffTx(user, async (tx) => {
+    const r = await insertAccount(tx, user, input, { withCode: true });
+    const phone = normalizePhone(input.phone);
+    return {
+      id: r.id,
+      code: r.setup!.code,
+      expiresAt: r.setup!.expiresAt,
+      name: clean(input.name)!,
+      loginId: phone ?? normalizeEmail(input.email) ?? "",
+      phone,
+      preferredLanguage: input.preferredLanguage ?? "en",
+    };
+  });
 }
 
 /**
@@ -107,7 +121,7 @@ export async function findOrCreateParent(
     }
     return { id: existing.id, created: false };
   }
-  const { id } = await insertAccount(tx, user, { role: "parent", name: input.name, phone, preferredLanguage: input.preferredLanguage }, { withPassword: false });
+  const { id } = await insertAccount(tx, user, { role: "parent", name: input.name, phone, preferredLanguage: input.preferredLanguage }, { withCode: false });
   return { id, created: true };
 }
 
@@ -142,27 +156,60 @@ export async function updateAccount(user: UserContext, id: string, patch: { name
   });
 }
 
-/** Office password reset ("forgot password"): new temporary password, logged out everywhere. */
-export async function resetPassword(user: UserContext, id: string) {
-  const tempPassword = generateTempPassword();
-  await staffTx(user, async (tx) => {
-    const target = await targetUser(tx, id);
-    if (!target.isActive) throw new ServiceError("invalid", "Activate the account before resetting its password.");
-    await tx
-      .update(users)
-      .set({ passwordHash: await hashPassword(tempPassword), mustChangePassword: true })
+export type IssuedCode = { code: string; expiresAt: Date; name: string; loginId: string; phone: string | null; preferredLanguage: Language };
+
+/**
+ * Give someone a new one-time setup code: first login, lost slip, or forgotten password.
+ * Their current password keeps working until they use the code. Closes open "forgot password"
+ * requests for that person.
+ */
+export async function issueCode(user: UserContext, id: string): Promise<IssuedCode> {
+  return staffTx(user, async (tx) => {
+    const [t] = await tx
+      .select({ id: users.id, name: users.name, phone: users.phone, email: users.email, isActive: users.isActive, preferredLanguage: users.preferredLanguage })
+      .from(users)
       .where(eq(users.id, id));
-    await audit(tx, user, "account.reset_password", "user", id);
+    if (!t) throw new ServiceError("not_found", "Account not found.");
+    if (!t.isActive) throw new ServiceError("invalid", "Activate the account before giving a setup code.");
+    const { code, expiresAt } = await issueSetupCode(tx, id);
+    await tx
+      .update(passwordHelpRequests)
+      .set({ resolvedAt: new Date(), resolvedBy: user.id, resolution: "code_issued" })
+      .where(and(eq(passwordHelpRequests.userId, id), isNull(passwordHelpRequests.resolvedAt)));
+    await audit(tx, user, "account.setup_code", "user", id);
+    return { code, expiresAt, name: t.name, loginId: t.phone ?? t.email ?? "", phone: t.phone, preferredLanguage: t.preferredLanguage };
   });
-  await revokeSessions(id);
-  return { tempPassword };
+}
+
+/** Open "forgot password" requests from the login screen. */
+export async function listHelpRequests(user: UserContext) {
+  return staffTx(user, async (tx) =>
+    tx
+      .select({ id: passwordHelpRequests.id, createdAt: passwordHelpRequests.createdAt, userId: users.id, name: users.name, phone: users.phone, email: users.email, role: users.role })
+      .from(passwordHelpRequests)
+      .innerJoin(users, eq(users.id, passwordHelpRequests.userId))
+      .where(isNull(passwordHelpRequests.resolvedAt))
+      .orderBy(asc(passwordHelpRequests.createdAt)),
+  );
+}
+
+export async function dismissHelpRequest(user: UserContext, requestId: string) {
+  return staffTx(user, async (tx) => {
+    const r = await tx
+      .update(passwordHelpRequests)
+      .set({ resolvedAt: new Date(), resolvedBy: user.id, resolution: "dismissed" })
+      .where(and(eq(passwordHelpRequests.id, requestId), isNull(passwordHelpRequests.resolvedAt)))
+      .returning({ userId: passwordHelpRequests.userId });
+    if (!r.length) throw new ServiceError("not_found", "Request not found or already handled.");
+    await audit(tx, user, "account.help_dismissed", "user", r[0].userId);
+  });
 }
 
 export async function setAccountActive(user: UserContext, id: string, active: boolean) {
   if (!active && id === user.id) throw new ServiceError("invalid", "You cannot deactivate your own account.");
   await staffTx(user, async (tx) => {
     await targetUser(tx, id);
-    await tx.update(users).set({ isActive: active }).where(eq(users.id, id));
+    await tx.update(users).set(active ? { isActive: true } : { isActive: false, setupCodeHash: null, setupCodeExpiresAt: null }).where(eq(users.id, id));
     await audit(tx, user, active ? "account.activate" : "account.deactivate", "user", id);
   });
   if (!active) await revokeSessions(id);
@@ -184,7 +231,7 @@ export type AccountRow = {
   email: string | null;
   title: string | null;
   isActive: boolean;
-  mustChangePassword: boolean;
+  passwordSetAt: Date | null;
   lastLoginAt: Date | null;
 };
 
@@ -203,7 +250,7 @@ export async function listAccounts(user: UserContext, filter: { role?: Role; q?:
         email: users.email,
         title: users.title,
         isActive: users.isActive,
-        mustChangePassword: users.mustChangePassword,
+        passwordSetAt: users.passwordSetAt,
         lastLoginAt: users.lastLoginAt,
       })
       .from(users)
@@ -226,7 +273,8 @@ export async function getAccount(user: UserContext, id: string) {
         email: users.email,
         title: users.title,
         isActive: users.isActive,
-        mustChangePassword: users.mustChangePassword,
+        passwordSetAt: users.passwordSetAt,
+        setupCodeExpiresAt: users.setupCodeExpiresAt,
         lastLoginAt: users.lastLoginAt,
         preferredLanguage: users.preferredLanguage,
         createdAt: users.createdAt,
@@ -251,15 +299,16 @@ export type LoginSlip = {
   name: string;
   role: Role;
   loginId: string;
-  /** null when the account is already in use (it was not changed) */
-  tempPassword: string | null;
+  /** null when the person already chose their own password (nothing was changed) */
+  setupCode: string | null;
+  expiresAt: Date | null;
   children: string[];
 };
 
 /**
- * Prepare printable login slips. Accounts that have never logged in get a NEW temporary password
- * (printing again invalidates the previous slip). Accounts already in use are listed without a
- * password and left untouched: use "Reset password" for those.
+ * Prepare printable login slips. People who have not chosen a password yet get a NEW setup code
+ * (printing again voids the code on the earlier slip). People already using the app are listed
+ * without a code and left untouched: use "Give setup code" if they forgot their password.
  */
 export async function issueLoginSlips(user: UserContext, target: { userIds?: string[]; classId?: string }) {
   return staffTx(user, async (tx) => {
@@ -275,7 +324,7 @@ export async function issueLoginSlips(user: UserContext, target: { userIds?: str
     if (!ids.length) return { school: await schoolInfo(tx, user), slips: [] as LoginSlip[] };
 
     const people = await tx
-      .select({ id: users.id, name: users.name, role: users.role, phone: users.phone, email: users.email, lastLoginAt: users.lastLoginAt, isActive: users.isActive })
+      .select({ id: users.id, name: users.name, role: users.role, phone: users.phone, email: users.email, passwordSetAt: users.passwordSetAt, isActive: users.isActive })
       .from(users)
       .where(inArray(users.id, ids))
       .orderBy(asc(users.name));
@@ -290,26 +339,20 @@ export async function issueLoginSlips(user: UserContext, target: { userIds?: str
     const slips: LoginSlip[] = [];
     for (const p of people) {
       if (!p.isActive) continue;
-      let tempPassword: string | null = null;
-      if (!p.lastLoginAt) {
-        tempPassword = generateTempPassword();
-        await tx
-          .update(users)
-          .set({ passwordHash: await hashPassword(tempPassword), mustChangePassword: true })
-          .where(and(eq(users.id, p.id), isNull(users.lastLoginAt)));
-      }
+      const issued = p.passwordSetAt ? null : await issueSetupCode(tx, p.id);
       slips.push({
         userId: p.id,
         name: p.name,
         role: p.role,
         loginId: p.phone ?? p.email ?? "",
-        tempPassword,
+        setupCode: issued?.code ?? null,
+        expiresAt: issued?.expiresAt ?? null,
         children: kids.filter((k) => k.userId === p.id).map((k) => `${k.firstName} ${k.lastName} (${k.grade}-${k.section})`),
       });
     }
     await audit(tx, user, "account.login_slips", "user", null, {
       count: slips.length,
-      newPasswords: slips.filter((s) => s.tempPassword).length,
+      newCodes: slips.filter((s) => s.setupCode).length,
       classId: target.classId ?? null,
     });
     return { school: await schoolInfo(tx, user), slips };
@@ -321,13 +364,13 @@ async function schoolInfo(tx: Tx, user: UserContext) {
   return s;
 }
 
-/** Count of accounts that have never logged in (for the office dashboard). */
+/** Count of active accounts that have not chosen a password yet (for the office dashboard). */
 export async function pendingFirstLogins(user: UserContext) {
   return staffTx(user, async (tx) => {
     const [r] = await tx
       .select({ n: sql<number>`count(*)::int` })
       .from(users)
-      .where(and(isNull(users.lastLoginAt), eq(users.isActive, true)));
+      .where(and(isNull(users.passwordSetAt), eq(users.isActive, true)));
     return r.n;
   });
 }

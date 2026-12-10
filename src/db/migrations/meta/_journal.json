@@ -29,6 +29,20 @@
       "when": 1796904977465,
       "tag": "0003_staff_writes",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796908056716,
+      "tag": "0004_setup_codes",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796908057346,
+      "tag": "0005_setup_codes_rls",
+      "breakpoints": true
     }
   ]
 }

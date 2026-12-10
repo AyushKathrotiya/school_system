@@ -24,13 +24,17 @@ import {
   users,
 } from "@/db/schema";
 import { verifyPassword } from "@/lib/auth/password";
+import { redeemSetupCode, requestPasswordHelp } from "@/lib/auth/setup-code";
+import { redis } from "@/lib/redis";
 import { ServiceError } from "@/lib/services/common";
 import {
   createAccount,
   forceLogout,
+  dismissHelpRequest,
+  issueCode,
   issueLoginSlips,
   listAccounts,
-  resetPassword,
+  listHelpRequests,
   setAccountActive,
   updateAccount,
 } from "@/lib/services/accounts";
@@ -99,13 +103,16 @@ describe("database rules for office writes", () => {
 
 // ---------------------------------------------------------------------------------------------
 describe("accounts", () => {
-  it("creates a teacher with a one-time temporary password that must be changed", async () => {
+  it("creates a teacher with a one-time setup code (no password anyone knows)", async () => {
     const res = await createAccount(admin, { role: "teacher", name: "Mrs. Test Teacher", phone: "+91 97000 00010", title: "Science" });
-    expect(res.tempPassword).toMatch(/^[a-z]+-\d{4}$/);
+    expect(res.code).toMatch(/^\d{6}$/);
+    expect(res.loginId).toBe("9700000010");
     const [u] = await systemDb.select().from(users).where(eq(users.id, res.id));
     expect(u.phone).toBe("9700000010");
-    expect(u.mustChangePassword).toBe(true);
-    expect(await verifyPassword(res.tempPassword!, u.passwordHash)).toBe(true);
+    expect(u.passwordSetAt).toBeNull();
+    expect(await verifyPassword(res.code, u.setupCodeHash!)).toBe(true);
+    expect(await verifyPassword(res.code, u.passwordHash)).toBe(false);
+    expect(u.setupCodeExpiresAt!.getTime() - Date.now()).toBeGreaterThan(29 * 86400_000);
     const [log] = await systemDb.select().from(auditLog).where(and(eq(auditLog.action, "account.create"), eq(auditLog.entityId, res.id)));
     expect(log.actorId).toBe(admin.id);
   });
@@ -116,17 +123,23 @@ describe("accounts", () => {
     await expectError(createAccount(admin, { role: "teacher", name: "No phone", email: "t@x.test" }), "invalid", /mobile/);
   });
 
-  it("office reset gives a new temporary password and logs the user out everywhere", async () => {
-    const { id } = await createAccount(admin, { role: "parent", name: "Reset Parent", phone: "9700000011" });
+  it("office gives a new setup code; the old password works until the code is used", async () => {
+    const { id, code: first } = await createAccount(admin, { role: "parent", name: "Reset Parent", phone: "9700000011" });
+    expect((await redeemSetupCode("9700000011", first, "mango7", "10.0.0.1")).ok).toBe(true);
     await systemDb.insert(sessions).values([
       { id: "test-sess-1", userId: id, expiresAt: new Date(Date.now() + 86400_000) },
       { id: "test-sess-2", userId: id, expiresAt: new Date(Date.now() + 86400_000) },
     ]);
-    const { tempPassword } = await resetPassword(principal, id);
-    const [u] = await systemDb.select().from(users).where(eq(users.id, id));
-    expect(await verifyPassword(tempPassword, u.passwordHash)).toBe(true);
-    expect(u.mustChangePassword).toBe(true);
-    expect(await sessionCount(id)).toBe(0);
+    const issued = await issueCode(principal, id);
+    expect(issued.loginId).toBe("9700000011");
+    let [u] = await systemDb.select().from(users).where(eq(users.id, id));
+    expect(await verifyPassword("mango7", u.passwordHash)).toBe(true); // still works
+    expect(await sessionCount(id)).toBe(2);
+    expect((await redeemSetupCode("9700000011", first, "other7", "10.0.0.1")).ok).toBe(false); // old code is dead
+    expect((await redeemSetupCode("97000 00011", issued.code, "papaya9", "10.0.0.1")).ok).toBe(true);
+    [u] = await systemDb.select().from(users).where(eq(users.id, id));
+    expect(await verifyPassword("papaya9", u.passwordHash)).toBe(true);
+    expect(await sessionCount(id)).toBe(0); // using a code logs out other phones
   });
 
   it("deactivating logs out and blocks; staff cannot deactivate themselves", async () => {
@@ -137,7 +150,7 @@ describe("accounts", () => {
     const [u] = await systemDb.select({ isActive: users.isActive }).from(users).where(eq(users.id, id));
     expect(u.isActive).toBe(false);
     await expectError(setAccountActive(admin, admin.id, false), "invalid");
-    await expectError(resetPassword(admin, id), "invalid", /Activate/);
+    await expectError(issueCode(admin, id), "invalid", /Activate/);
     await setAccountActive(admin, id, true);
   });
 
@@ -257,25 +270,26 @@ describe("classes, students and guardians", () => {
 
 // ---------------------------------------------------------------------------------------------
 describe("login slips", () => {
-  it("issues new passwords only to accounts that never logged in, one slip per parent", async () => {
+  it("issues setup codes only to accounts not set up yet, one slip per parent", async () => {
     const cls = await createClass(admin, { grade: "8", section: "W" });
     await createStudent(admin, { admissionNo: "W-1", rollNo: 1, firstName: "Om", lastName: "Jain", classId: cls, guardians: [guardian("father", "Sunil Jain", "9700000201")] });
     await createStudent(admin, { admissionNo: "W-2", rollNo: 2, firstName: "Pia", lastName: "Jain", classId: cls, guardians: [guardian("father", "Sunil Jain", "9700000201")] });
     await createStudent(admin, { admissionNo: "W-3", rollNo: 3, firstName: "Raj", lastName: "Rao", classId: cls, guardians: [guardian("mother", "Lata Rao", "9700000202")] });
     const [lata] = await systemDb.select().from(users).where(eq(users.phone, "9700000202"));
-    await systemDb.update(users).set({ lastLoginAt: new Date() }).where(eq(users.id, lata.id));
+    await systemDb.update(users).set({ passwordSetAt: new Date() }).where(eq(users.id, lata.id));
 
     const { slips } = await issueLoginSlips(admin, { classId: cls });
     expect(slips).toHaveLength(2);
     const sunil = slips.find((s) => s.loginId === "9700000201")!;
     expect(sunil.children.sort()).toEqual(["Om Jain (8-W)", "Pia Jain (8-W)"]);
     const [u] = await systemDb.select().from(users).where(eq(users.phone, "9700000201"));
-    expect(await verifyPassword(sunil.tempPassword!, u.passwordHash)).toBe(true);
+    expect(await verifyPassword(sunil.setupCode!, u.setupCodeHash!)).toBe(true);
 
     const lataSlip = slips.find((s) => s.loginId === "9700000202")!;
-    expect(lataSlip.tempPassword).toBeNull();
+    expect(lataSlip.setupCode).toBeNull();
     const [lataAfter] = await systemDb.select().from(users).where(eq(users.id, lata.id));
     expect(lataAfter.passwordHash).toBe(lata.passwordHash);
+    expect(lataAfter.setupCodeHash).toBe(lata.setupCodeHash);
   });
 });
 
@@ -503,5 +517,88 @@ describe("school settings", () => {
     expect((await getSchoolSetup(kavita)).school.settings.notifyMode).toBe("absent_only");
     await expectError(updateSettings(principal, { attendanceMode: "period" }), "invalid");
     await updateSettings(principal, { notifyMode: "all" });
+  });
+});
+
+// ---------------------------------------------------------------------------------------------
+describe("setup codes and forgot password (D-015)", () => {
+  const ip = () => `10.9.${Math.floor(Math.random() * 250)}.${Math.floor(Math.random() * 250)}`;
+  const wrong = (code: string) => String((Number(code) + 1) % 1_000_000).padStart(6, "0");
+
+  it("a weak password is refused without using up the code; a strong one logs in", async () => {
+    const { id, code } = await createAccount(admin, { role: "parent", name: "Setup Parent", phone: "9700000901", preferredLanguage: "hi" });
+    const a = ip();
+    expect(await redeemSetupCode("9700000901", code, "123456", a)).toEqual({ ok: false, error: "weak" });
+    expect(await redeemSetupCode("9700000901", code, "9700000901x", a)).toEqual({ ok: false, error: "weak" }); // contains mobile
+    expect(await redeemSetupCode("9700000901", code, "aaaaaaa", a)).toEqual({ ok: false, error: "weak" });
+    const r = await redeemSetupCode("9700000901", `${code.slice(0, 3)} ${code.slice(3)}`, "rose12", a);
+    expect(r).toMatchObject({ ok: true, userId: id, role: "parent", preferredLanguage: "hi" });
+    const [u] = await systemDb.select().from(users).where(eq(users.id, id));
+    expect(u.passwordSetAt).not.toBeNull();
+    expect(u.setupCodeHash).toBeNull();
+    expect(await verifyPassword("rose12", u.passwordHash)).toBe(true);
+    // single use
+    expect(await redeemSetupCode("9700000901", code, "rose34", a)).toEqual({ ok: false, error: "invalid" });
+    const logs = await systemDb.select().from(auditLog).where(and(eq(auditLog.action, "auth.password_set_with_code"), eq(auditLog.actorId, id)));
+    expect(logs).toHaveLength(1);
+  });
+
+  it("expired codes and codes for another number do not work", async () => {
+    const { id, code } = await createAccount(admin, { role: "parent", name: "Expired Parent", phone: "9700000902" });
+    expect((await redeemSetupCode("9700000903", code, "rose12", ip())).ok).toBe(false);
+    await systemDb.update(users).set({ setupCodeExpiresAt: new Date(Date.now() - 1000) }).where(eq(users.id, id));
+    expect(await redeemSetupCode("9700000902", code, "rose12", ip())).toEqual({ ok: false, error: "invalid" });
+  });
+
+  it("10 wrong tries void the code; deactivated accounts cannot use one", async () => {
+    const { id, code } = await createAccount(admin, { role: "parent", name: "Guess Parent", phone: "9700000904" });
+    for (let i = 0; i < 10; i++) expect((await redeemSetupCode("9700000904", wrong(code), "rose12", ip())).ok).toBe(false);
+    const [u] = await systemDb.select().from(users).where(eq(users.id, id));
+    expect(u.setupCodeHash).toBeNull();
+    expect((await redeemSetupCode("9700000904", code, "rose12", ip())).ok).toBe(false); // even the right code
+
+    const fresh = await issueCode(admin, id);
+    await setAccountActive(admin, id, false);
+    const [d] = await systemDb.select().from(users).where(eq(users.id, id));
+    expect(d.setupCodeHash).toBeNull(); // deactivating clears the code
+    expect((await redeemSetupCode("9700000904", fresh.code, "rose12", ip())).ok).toBe(false);
+  });
+
+  it("one address is slowed down after 20 wrong tries", async () => {
+    const a = ip();
+    for (let i = 0; i < 20; i++) await redeemSetupCode("9700000999", "000000", "rose12", a);
+    expect(await redeemSetupCode("9700000999", "000000", "rose12", a)).toMatchObject({ ok: false, error: "locked" });
+    await redis.del(`setup:fail:ip:${a}`);
+  });
+
+  it("forgot password: one open request per person, unknown numbers silently ignored, code closes it", async () => {
+    const { id } = await createAccount(admin, { role: "parent", name: "Forgetful Parent", phone: "9700000905" });
+    const a = ip();
+    await requestPasswordHelp("9700000905", a);
+    await requestPasswordHelp("+91 97000 00905", a);
+    await requestPasswordHelp("9700009999", a); // no such account: nothing stored, no error
+    let open = (await listHelpRequests(admin)).filter((h) => h.userId === id);
+    expect(open).toHaveLength(1);
+    await expectError(listHelpRequests(kavita), "forbidden");
+
+    const { code } = await issueCode(admin, id);
+    expect((await listHelpRequests(admin)).some((h) => h.userId === id)).toBe(false);
+    expect((await redeemSetupCode("9700000905", code, "rose12", a)).ok).toBe(true);
+
+    await requestPasswordHelp("9700000905", ip());
+    open = (await listHelpRequests(admin)).filter((h) => h.userId === id);
+    expect(open).toHaveLength(1);
+    await dismissHelpRequest(admin, open[0].id);
+    expect((await listHelpRequests(admin)).some((h) => h.userId === id)).toBe(false);
+    await expectError(dismissHelpRequest(admin, open[0].id), "not_found");
+  });
+
+  it("parents cannot read setup code hashes or help requests through the app role", async () => {
+    const err = await withUser(rajesh, (tx) => tx.execute(sql`select setup_code_hash from users limit 1`)).catch((e) => e);
+    expect(String(err?.cause?.message ?? err)).toMatch(/permission denied/);
+    await requestPasswordHelp("9800000011", ip()); // a request exists for Rajesh himself
+    const rows = await withUser(rajesh, (tx) => tx.execute(sql`select id from password_help_requests`));
+    expect(rows.rows).toHaveLength(0);
+    expect((await listHelpRequests(admin)).some((h) => h.userId === rajesh.id)).toBe(true);
   });
 });

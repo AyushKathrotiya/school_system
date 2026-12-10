@@ -51,13 +51,15 @@
     "password": "Password",
     "submit": "Log in",
     "submitting": "Logging in…",
-    "forgot": "Forgot your password? Please contact the school office. They will give you a new one.",
     "errors": {
       "invalid": "Mobile number / email or password is incorrect.",
       "locked": "Too many wrong attempts. Please try again in {minutes} minutes.",
       "inactive": "This account is not active. Please contact the school office.",
       "required": "Please enter your mobile number (or email) and password."
-    }
+    },
+    "firstTime": "First time here, or got a setup code from the school?",
+    "setupLink": "Set up your account",
+    "forgotLink": "Forgot password?"
   },
   "changePassword": {
     "title": "Set your new password",
@@ -66,11 +68,11 @@
     "current": "Current password",
     "new": "New password",
     "confirm": "Confirm new password",
-    "rules": "At least 8 characters, with letters and numbers.",
+    "rules": "At least 6 characters. Not 123456 or your mobile number.",
     "submit": "Save password",
     "done": "Password changed.",
     "errors": {
-      "weak": "Password must be at least 8 characters and contain letters and numbers.",
+      "weak": "Please choose a password with at least 6 characters (not 123456 or your mobile number).",
       "mismatch": "The two passwords do not match.",
       "current": "Current password is incorrect.",
       "same": "New password must be different from the temporary password."
@@ -190,5 +192,33 @@
     "correctionPrefix": "Correction: ",
     "pastTitle": "📝 Attendance updated for {firstName}",
     "pastBody": "{name}'s attendance for {date} in Class {className} was updated to {status}."
+  },
+  "setup": {
+    "title": "Set up your account",
+    "subtitle": "Use the 6-digit setup code from the school to choose your own password.",
+    "code": "Setup code",
+    "codeHint": "6 digits, from your login slip or the school office",
+    "new": "Choose a password",
+    "confirm": "Type the password again",
+    "rules": "At least 6 characters. Not 123456 or your mobile number.",
+    "submit": "Save and log in",
+    "submitting": "Saving…",
+    "back": "Back to login",
+    "errors": {
+      "invalid": "The mobile number or setup code is not correct, or the code has expired. Ask the school office for a new code.",
+      "weak": "Please choose a password with at least 6 characters (not 123456 or your mobile number).",
+      "mismatch": "The two passwords do not match.",
+      "locked": "Too many tries. Please wait {minutes} minutes.",
+      "inactive": "This account is not active. Please contact the school office.",
+      "required": "Please fill in all the fields."
+    },
+    "whatsapp": "{school}: your setup code is {code}. Open {url}, enter your mobile number and this code, then choose your own password. The code works once and is valid for 30 days."
+  },
+  "forgot": {
+    "title": "Forgot password?",
+    "body": "Enter your mobile number. The school office will call you and give you a new setup code.",
+    "submit": "Ask the office for help",
+    "done": "Thank you. The school office has been told and will contact you. If you don't hear back in a day, please call the school.",
+    "back": "Back to login"
   }
 }

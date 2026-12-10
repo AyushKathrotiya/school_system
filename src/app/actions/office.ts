@@ -9,6 +9,7 @@
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/auth/session";
+import { codeSecret, type CodeSecret } from "@/lib/auth/setup-message";
 import { ServiceError } from "@/lib/services/common";
 import * as accounts from "@/lib/services/accounts";
 import * as classesSvc from "@/lib/services/classes";
@@ -25,7 +26,7 @@ export type ActionState =
       ok?: boolean;
       error?: string;
       message?: string;
-      secret?: { loginId: string; password: string };
+      secret?: CodeSecret;
       data?: unknown;
     }
   | undefined;
@@ -34,10 +35,10 @@ const office = () => requireUser(["admin", "principal"]);
 const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 const opt = (f: FormData, k: string) => str(f, k) || null;
 
-async function run(fn: () => Promise<Omit<NonNullable<ActionState>, "ok"> | string | void>): Promise<ActionState> {
+async function run(fn: () => Promise<Omit<NonNullable<ActionState>, "ok"> | string | void>, opts: { refresh?: boolean } = {}): Promise<ActionState> {
   try {
     const r = await fn();
-    refresh();
+    if (opts.refresh !== false) refresh();
     return { ok: true, ...(typeof r === "string" ? { message: r } : (r ?? { message: "Saved." })) };
   } catch (e) {
     if (e instanceof ServiceError) return { error: e.message };
@@ -60,7 +61,7 @@ export async function createAccountAction(_p: ActionState, f: FormData): Promise
       title: opt(f, "title"),
       preferredLanguage: (str(f, "language") || "en") as Language,
     });
-    return { message: `Account created for ${str(f, "name")}.`, secret: { loginId: str(f, "phone") || str(f, "email"), password: res.tempPassword! } };
+    return { message: `Account created for ${res.name}.`, secret: codeSecret(res) };
   });
 }
 
@@ -69,11 +70,21 @@ export async function updateAccountAction(id: string, _p: ActionState, f: FormDa
   return run(() => accounts.updateAccount(me, id, { name: str(f, "name"), phone: opt(f, "phone"), email: opt(f, "email"), title: opt(f, "title") }));
 }
 
-export async function resetPasswordAction(id: string, loginId: string): Promise<ActionState> {
+/** New one-time setup code (first login, lost slip or forgotten password). */
+export async function issueCodeAction(id: string): Promise<ActionState> {
   const me = await office();
   return run(async () => {
-    const { tempPassword } = await accounts.resetPassword(me, id);
-    return { message: "Password reset. The user was logged out on all devices.", secret: { loginId, password: tempPassword } };
+    const issued = await accounts.issueCode(me, id);
+    return { message: `New setup code for ${issued.name}. Any earlier code no longer works.`, secret: codeSecret(issued) };
+    // No page refresh: it would remove the help-request row and, with it, the code shown once.
+  }, { refresh: false });
+}
+
+export async function dismissHelpAction(requestId: string): Promise<ActionState> {
+  const me = await office();
+  return run(async () => {
+    await accounts.dismissHelpRequest(me, requestId);
+    return "Request dismissed.";
   });
 }
 
@@ -97,7 +108,7 @@ export async function loginSlipsAction(_p: ActionState, f: FormData): Promise<Ac
     const userIds = f.getAll("userId").map(String).filter(Boolean);
     if (!classId && !userIds.length) throw new ServiceError("invalid", "Pick a class.");
     const data = await accounts.issueLoginSlips(me, { classId: classId ?? undefined, userIds });
-    return { message: `${data.slips.length} slip(s) ready. ${data.slips.filter((s) => s.tempPassword).length} new temporary password(s).`, data };
+    return { message: `${data.slips.length} slip(s) ready. ${data.slips.filter((s) => s.setupCode).length} new setup code(s).`, data };
   });
 }
 

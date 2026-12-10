@@ -8,7 +8,13 @@ import { Field } from "@/components/ui/field";
 export function LoginForm({
   labels,
 }: {
-  labels: { identifier: string; identifierHint: string; password: string; submit: string; submitting: string };
+  labels: {
+    identifier: string;
+    identifierHint: string;
+    password: string;
+    submit: string;
+    submitting: string;
+  };
 }) {
   const [state, action, pending] = useActionState<FormState, FormData>(loginAction, undefined);
   return (
@@ -17,12 +23,19 @@ export function LoginForm({
         label={labels.identifier}
         hint={labels.identifierHint}
         name="identifier"
+        defaultValue={state?.values?.identifier}
         autoComplete="username"
         inputMode="email"
         autoCapitalize="none"
         required
       />
-      <Field label={labels.password} name="password" type="password" autoComplete="current-password" required />
+      <Field
+        label={labels.password}
+        name="password"
+        type="password"
+        autoComplete="current-password"
+        required
+      />
       {state?.error && (
         <p role="alert" className="rounded-xl bg-danger-soft px-3 py-2 text-sm text-danger">
           {state.error}

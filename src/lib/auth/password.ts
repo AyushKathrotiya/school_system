@@ -38,16 +38,32 @@ export async function verifyPassword(password: string, stored: string): Promise<
   return actual.length === expected.length && timingSafeEqual(actual, expected);
 }
 
-/** Password rules shown to users: at least 8 characters, with a letter and a number. */
-export function isStrongEnough(password: string): boolean {
-  return password.length >= 8 && /[A-Za-z]/.test(password) && /\d/.test(password);
-}
+const OBVIOUS = new Set([
+  "123456", "1234567", "12345678", "123456789", "1234567890", "654321", "123123", "112233", "121212",
+  "password", "qwerty", "abc123", "abcdef", "iloveyou", "india123", "000000",
+]);
 
 /**
- * Temporary password for login slips: easy to read aloud and type on a phone
- * (no 0/O, 1/l/I), e.g. "kite-4827".
+ * Password rule (kept easy on purpose, D-015): at least 6 characters, and not an obvious one
+ * (a known common password, one repeated character, or the user's own mobile number).
  */
-export function generateTempPassword(): string {
-  const words = ["kite", "lamp", "mango", "river", "tiger", "pearl", "cloud", "lotus", "star", "book", "rose", "moon"];
-  return `${words[randomInt(words.length)]}-${randomInt(2000, 9999)}`;
+export function isStrongEnough(password: string, opts: { phone?: string | null } = {}): boolean {
+  const p = password.normalize("NFKC");
+  if (p.length < 6) return false;
+  if (/^(.)\1+$/.test(p)) return false;
+  if (OBVIOUS.has(p.toLowerCase())) return false;
+  if (opts.phone && p.replace(/\D/g, "").includes(opts.phone)) return false;
+  return true;
 }
+
+/** Random secret for accounts that have no password yet (nobody knows it). */
+export function randomSecret(): string {
+  return randomBytes(24).toString("base64url");
+}
+
+/** 6-digit one-time setup code, e.g. "482913" (shown as "482 913"). */
+export function generateSetupCode(): string {
+  return String(randomInt(0, 1_000_000)).padStart(6, "0");
+}
+
+export const formatSetupCode = (c: string) => `${c.slice(0, 3)} ${c.slice(3)}`;

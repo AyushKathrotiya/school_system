@@ -3,11 +3,12 @@
 > **For Claude Code:** This file is the complete project brief. Read it fully before writing code.
 > It describes two products for one school, every feature agreed so far, the design system, the
 > recommended tech stack, the data model, milestones and open questions. When something is not
-> covered here, ask the developer (Ayush) instead of guessing. Keep this file updated as decisions are made.
+> covered here, make the best call yourself and record it in `docs/DECISIONS.md` (D-016). Keep this file updated as decisions are made.
 >
-> **Feature tracking:** `docs/FEATURES.md` is the master feature checklist. When a feature is built, mark it
-> `🟡 Built, awaiting approval` and show it to Ayush. **Tick it `[x]` only after Ayush explicitly approves it.**
-> Never tick a feature on your own judgement.
+> **Feature tracking:** `docs/FEATURES.md` is the master feature checklist. **Rule changed by Ayush on 2026-12-10:**
+> "Do whatever you feel best, don't ask my approval." Claude decides open design points itself (records them in
+> `docs/DECISIONS.md`), and ticks a feature `[x] ✅` once it is built, covered by tests and checked in the running app.
+> Ayush can reopen anything. Still ask before destructive or outward-facing actions (force-push, deleting data, sending messages).
 
 ---
 
@@ -257,7 +258,7 @@ Every replacement for a Supabase feature is listed below. See `docs/DECISIONS.md
 | Frontend (system + website) | **Next.js (App Router) + TypeScript + Tailwind CSS** | One codebase for PWA, admin dashboard and public website; SSR for SEO. |
 | PWA | `next-pwa` or Serwist; Web Push (VAPID) | Installable app, free push notifications. |
 | Database | **PostgreSQL 16** + **Drizzle ORM** (`drizzle-kit` migrations) | Typed queries, plain SQL migrations. Postgres **Row Level Security** still enforces "parent sees only own child": each request runs in a transaction with `SET LOCAL app.user_id / app.role`, and policies read those settings. Server-side checks run as well. |
-| Auth | **Own auth module** (`src/lib/auth/`, see D-006), **password-based login for everyone** (decided 2026-12-10): parents & teachers log in with **mobile number + password**, admin/principal with email or mobile + password. **No OTP / no SMS needed to log in.** | Replaces Supabase Auth. The office creates every account with a temporary password and gives it to the user on a printable login slip; the password must be changed at first login. Forgot password → the office resets it. Passwords are hashed (scrypt/Argon2). Sessions are stored in Postgres and cached in Redis. |
+| Auth | **Own auth module** (`src/lib/auth/`, see D-006), **password-based login for everyone** (decided 2026-12-10): parents & teachers log in with **mobile number + password**, admin/principal with email or mobile + password. **No OTP / no SMS needed to log in.** | Replaces Supabase Auth. The office creates every account and prints a login slip with a **one-time setup code**; the user chooses their own (simple) password with it. Forgot password → request from the login screen, the office issues a new setup code (D-015). Passwords are hashed (scrypt/Argon2). Sessions are stored in Postgres and cached in Redis. |
 | Redis | **Redis 7** + **BullMQ** | Rate limiting and lockout after failed logins; rate limiting on the enquiry form; job queues (notification dispatch, PDF generation, fee reminders, photo processing, scheduled jobs); dashboard cache; pub/sub for live dashboard updates. |
 | File storage | **S3-compatible object storage**, e.g. **Cloudflare R2** (10 GB free, no egress fees) | Replaces Supabase Storage. Private bucket; short-lived **presigned URLs** for results, receipts and materials; separate public prefix for approved website photos. |
 | Background worker | Separate Node process (`worker/`) running BullMQ consumers + repeatable jobs | Replaces Edge Functions and cron. |
@@ -365,7 +366,7 @@ Timeline estimates shared with the school (keep realistic, add buffer):
 - [x] Scaffold project + docker-compose (Postgres, Redis, MinIO)
 - [ ] Design tokens (section 5) and base UI components (cards, pills, house badges, avatar initials, tab bar)
 - [ ] i18n setup (en/hi/gu) with language switch persisted per user
-- [ ] Auth: password login (mobile + password for parents/teachers, email/mobile + password for admin), temporary passwords + forced change, office reset, role assignment
+- [ ] Auth: password login (mobile + password for parents/teachers, email/mobile + password for admin), one-time setup codes (D-015), forgot-password requests, role assignment
 - [ ] DB migrations + RLS policies + seed data (section 5 dummy data)
 - [ ] CSV/Excel import for students, guardians, classes, teachers, houses
 - [ ] Teacher: home, class list, mark attendance, saved screen
@@ -391,7 +392,7 @@ Timeline estimates shared with the school (keep realistic, add buffer):
 - `getCurrentUser()` is memoised per request. After changing the user (e.g. password) **don't `redirect()` from the server action**; return `{ ok, redirectTo }` and navigate in the client.
 - Under `withUser()` always select explicit columns from `users` (`school_app` cannot read `password_hash`).
 - Previous routes stay mounted but hidden (React Activity). In Playwright use `:visible` selectors.
-- Track progress in `docs/FEATURES.md` (🔨 in progress, 🟡 awaiting approval, ✅ only after Ayush approves).
+- Track progress in `docs/FEATURES.md` (🔨 in progress, 🟡 verifying, ✅ done once tested and checked; no approval wait).
 
 ### Coding conventions
 - TypeScript strict; small, readable components; server actions or route handlers for mutations.

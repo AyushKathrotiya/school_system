@@ -420,7 +420,7 @@ async function commitTeachers(tx: Tx, user: UserContext, rows: TeacherRow[]) {
       await tx.update(users).set({ name: r.name, email: r.email, title: r.title }).where(eq(users.id, id));
       updated++;
     } else {
-      id = (await insertAccount(tx, user, { role: "teacher", name: r.name, phone: r.phone, email: r.email, title: r.title }, { withPassword: false })).id;
+      id = (await insertAccount(tx, user, { role: "teacher", name: r.name, phone: r.phone, email: r.email, title: r.title }, { withCode: false })).id;
       created++;
     }
     if (r.classTeacherOf) await tx.update(classes).set({ classTeacherId: id }).where(eq(classes.id, r.classTeacherOf));

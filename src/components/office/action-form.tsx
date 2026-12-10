@@ -2,6 +2,7 @@
 
 import { useActionState, type ReactNode } from "react";
 import type { ActionState } from "@/app/actions/office";
+import type { CodeSecret } from "@/lib/auth/setup-message";
 
 type Props = {
   action: (prev: ActionState, form: FormData) => Promise<ActionState>;
@@ -14,8 +15,8 @@ type Props = {
 };
 
 /**
- * Plain HTML form wired to a server action. Shows the result under the button. A temporary
- * password returned by the action is shown once and never stored in the page URL.
+ * Plain HTML form wired to a server action. Shows the result under the button. A setup code
+ * returned by the action is shown once and never stored in the page URL.
  */
 export function ActionForm({ action, submit, children, confirm, className, danger }: Props) {
   const [state, formAction, pending] = useActionState(action, undefined);
@@ -33,13 +34,27 @@ export function ActionForm({ action, submit, children, confirm, className, dange
       </div>
       {state?.error && <p role="alert" className="text-sm text-danger">{state.error}</p>}
       {state?.message && <p role="status" className="text-sm text-success">{state.message}</p>}
-      {state?.secret && (
-        <p className="rounded border border-gold bg-warn-soft p-2 text-sm">
-          Temporary password for <b>{state.secret.loginId}</b>: <code className="text-base font-bold">{state.secret.password}</code>
-          <br />
-          Shown only once. Give it to the user (or print a login slip); they must change it at first login.
-        </p>
-      )}
+      {state?.secret && <SetupCodeNotice secret={state.secret} />}
     </form>
+  );
+}
+
+/** A one-time setup code, shown once, with a link that opens WhatsApp with the message ready. */
+export function SetupCodeNotice({ secret }: { secret: CodeSecret }) {
+  const until = new Date(secret.expiresAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" });
+  return (
+    <div className="rounded border border-gold bg-warn-soft p-2 text-sm" data-testid="setup-code">
+      Setup code for <b>{secret.loginId}</b>: <code className="text-lg font-bold tracking-wider">{secret.code}</code>
+      <br />
+      Works once, valid until {until}. Shown only once: give it to the person, send it on WhatsApp, or print a login slip.
+      They open the app, tap <i>Set up your account</i>, and choose their own password.
+      {secret.whatsapp && (
+        <div className="mt-1">
+          <a href={secret.whatsapp} target="_blank" rel="noopener noreferrer" className="btn">
+            Send on WhatsApp
+          </a>
+        </div>
+      )}
+    </div>
   );
 }

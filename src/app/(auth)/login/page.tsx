@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { getCurrentUser, homeFor } from "@/lib/auth/session";
@@ -40,7 +41,19 @@ export default async function LoginPage() {
           }}
         />
       </div>
-      <p className="mt-5 px-2 text-center text-sm text-muted">{t("forgot")}</p>
+      <div className="mt-5 space-y-2 px-2 text-center text-sm">
+        <p className="text-muted">
+          {t("firstTime")}{" "}
+          <Link href="/setup" className="font-semibold text-primary underline">
+            {t("setupLink")}
+          </Link>
+        </p>
+        <p>
+          <Link href="/forgot" className="font-semibold text-primary underline">
+            {t("forgotLink")}
+          </Link>
+        </p>
+      </div>
     </div>
   );
 }

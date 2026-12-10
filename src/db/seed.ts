@@ -2,20 +2,23 @@
  * Development seed data, based on the mockups shown to the school.
  * Run: npm run db:seed   (wipes and recreates all data in the database from DATABASE_URL)
  *
- * Demo logins (password for all: School@123):
+ * Demo logins (password for all who have set one: School@123):
  *   Office admin   admin@pgvora.test
  *   Principal      principal@pgvora.test
  *   Teacher        9800000001  Mrs. Kavita Shah (Class teacher 7-B, English)
  *   Teacher        9800000002  Mr. Nilesh Patel (Maths)
  *   Parent         9800000011  Rajesh Patel (Aarav 7-B, Riya 3-A)
- *   Parent         9800000012  Meena Patel  (same children; must change password at first login)
+ *   Parent         9800000012  Meena Patel  (same children; not set up yet: use /setup with code 246 810)
+ *   Other parents (981xxxxxxx) have not set up their accounts: print login slips to give them codes.
  */
 import "dotenv/config";
 import { sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
 import * as s from "./schema";
-import { hashPassword } from "../lib/auth/password";
+import { hashPassword, randomSecret } from "../lib/auth/password";
+
+const DEMO_SETUP_CODE = "246810";
 
 const pool = new Pool({ connectionString: process.env.DATABASE_URL });
 const db = drizzle(pool, { schema: s });
@@ -34,6 +37,8 @@ async function main() {
   await db.execute(sql`TRUNCATE schools, users, sessions RESTART IDENTITY CASCADE`);
 
   const pw = await hashPassword("School@123");
+  const unusable = await hashPassword(randomSecret()); // nobody knows it: the account needs a setup code
+  const now = new Date();
 
   const [school] = await db
     .insert(s.schools)
@@ -69,11 +74,11 @@ async function main() {
   const staff = await db
     .insert(s.users)
     .values([
-      { schoolId: school.id, role: "admin", name: "Office Admin", email: "admin@pgvora.test", passwordHash: pw, mustChangePassword: false },
-      { schoolId: school.id, role: "principal", name: "Principal", email: "principal@pgvora.test", passwordHash: pw, mustChangePassword: false },
-      { schoolId: school.id, role: "teacher", name: "Mrs. Kavita Shah", phone: "9800000001", title: "English", passwordHash: pw, mustChangePassword: false },
-      { schoolId: school.id, role: "teacher", name: "Mr. Nilesh Patel", phone: "9800000002", title: "Maths", passwordHash: pw, mustChangePassword: false },
-      { schoolId: school.id, role: "teacher", name: "Mrs. Vaishali Mehta", phone: "9800000003", title: "Science", passwordHash: pw, mustChangePassword: false },
+      { schoolId: school.id, role: "admin", name: "Office Admin", email: "admin@pgvora.test", passwordHash: pw, passwordSetAt: now },
+      { schoolId: school.id, role: "principal", name: "Principal", email: "principal@pgvora.test", passwordHash: pw, passwordSetAt: now },
+      { schoolId: school.id, role: "teacher", name: "Mrs. Kavita Shah", phone: "9800000001", title: "English", passwordHash: pw, passwordSetAt: now },
+      { schoolId: school.id, role: "teacher", name: "Mr. Nilesh Patel", phone: "9800000002", title: "Maths", passwordHash: pw, passwordSetAt: now },
+      { schoolId: school.id, role: "teacher", name: "Mrs. Vaishali Mehta", phone: "9800000003", title: "Science", passwordHash: pw, passwordSetAt: now },
     ])
     .returning();
   const [, , kavita, nilesh, vaishali] = staff;
@@ -160,8 +165,18 @@ async function main() {
   const [rajesh, meena] = await db
     .insert(s.users)
     .values([
-      { schoolId: school.id, role: "parent", name: "Rajesh Patel", phone: "9800000011", passwordHash: pw, mustChangePassword: false },
-      { schoolId: school.id, role: "parent", name: "Meena Patel", phone: "9800000012", passwordHash: pw, mustChangePassword: true, preferredLanguage: "gu" },
+      { schoolId: school.id, role: "parent", name: "Rajesh Patel", phone: "9800000011", passwordHash: pw, passwordSetAt: now },
+      {
+        schoolId: school.id,
+        role: "parent",
+        name: "Meena Patel",
+        phone: "9800000012",
+        passwordHash: unusable,
+        preferredLanguage: "gu",
+        // Demo of the first-login flow (D-015): a known setup code, valid 30 days from seeding.
+        setupCodeHash: await hashPassword(DEMO_SETUP_CODE),
+        setupCodeExpiresAt: new Date(Date.now() + 30 * 86400_000),
+      },
     ])
     .returning();
   const aarav = studentRows.find((r) => r.firstName === "Aarav" && r.lastName === "Patel")!;
@@ -182,8 +197,7 @@ async function main() {
         role: "parent" as const,
         name: `${["Mahesh", "Suresh", "Nitin", "Kiran", "Jignesh", "Hitesh", "Paresh", "Alpesh"][i % 8]} ${st.lastName}`,
         phone: `981${String(i + 1).padStart(7, "0")}`,
-        passwordHash: pw,
-        mustChangePassword: true,
+        passwordHash: unusable,
         preferredLanguage: (["en", "hi", "gu"] as const)[i % 3],
       })),
     )

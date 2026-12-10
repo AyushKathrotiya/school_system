@@ -25,6 +25,8 @@ npm run worker                # in a second terminal: sends parent notifications
 
 ### Demo logins (password `School@123`)
 
+Accounts start without a password: the office gives a one-time **setup code** (login slip or WhatsApp) and the person chooses their own password at `/setup`. Forgot password → "Forgot password?" on the login screen → the request appears under *Accounts* for the office, which gives a new code (D-015).
+
 | Role | Login |
 | --- | --- |
 | Office admin | `admin@pgvora.test` |
@@ -32,7 +34,8 @@ npm run worker                # in a second terminal: sends parent notifications
 | Teacher: Mrs. Kavita Shah (class teacher 7-B) | `9800000001` |
 | Teacher: Mr. Nilesh Patel | `9800000002` |
 | Parent: Rajesh Patel (Aarav 7-B, Riya 3-A) | `9800000011` |
-| Parent: Meena Patel (same children, Gujarati, must change password) | `9800000012` |
+| Parent: Meena Patel (same children, Gujarati), **not set up yet**: open `/setup`, setup code `246 810` | `9800000012` |
+| Other parents (`981…`) | not set up: print login slips under *Accounts* to give them codes |
 
 ## Scripts
 
@@ -78,5 +81,5 @@ every change. Attendance changes are logged by a database trigger with who, when
 1. **Settings**: houses, subjects, holidays, alert mode (present+absent or absent-only).
 2. **Classes & teachers**: create classes (e.g. `Jr. KG-A`, `7-B`), then import teachers or add them on **Accounts**.
 3. **Import**: download the students template, fill it in Excel, upload, fix any reported rows, confirm.
-4. **Accounts → Login slips**: print a slip per class. Parents who never logged in get a fresh temporary password.
+4. **Accounts → Login slips**: print a slip per class. Parents who have not set up their account get a fresh setup code (printing again voids the earlier code).
 5. Forgot password → **Accounts → (person) → Reset password**.

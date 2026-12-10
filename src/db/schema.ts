@@ -134,7 +134,14 @@ export const users = pgTable(
     /** subject shown for teachers, e.g. "English" */
     title: text("title"),
     passwordHash: text("password_hash").notNull(),
-    mustChangePassword: boolean("must_change_password").notNull().default(true),
+    /** legacy temporary-password flow; new accounts use setup codes instead (D-015) */
+    mustChangePassword: boolean("must_change_password").notNull().default(false),
+    /** when the user last chose their own password (null = never: they need a setup code) */
+    passwordSetAt: timestamp("password_set_at", { withTimezone: true }),
+    /** one-time setup code (scrypt hash) for first login / forgotten password; see D-015 */
+    setupCodeHash: text("setup_code_hash"),
+    setupCodeExpiresAt: timestamp("setup_code_expires_at", { withTimezone: true }),
+    setupCodeAttempts: smallint("setup_code_attempts").notNull().default(0),
     preferredLanguage: languageEnum("preferred_language").notNull().default("en"),
     notifyAttendance: boolean("notify_attendance").notNull().default(true),
     notifyHomework: boolean("notify_homework").notNull().default(true),
@@ -370,6 +377,26 @@ export const pushSubscriptions = pgTable(
     createdAt: createdAt(),
   },
   (t) => [uniqueIndex("push_endpoint_unique").on(t.endpoint)],
+);
+
+/** "Forgot password" requests from the login screen, handled by the office (D-015). */
+export const passwordHelpRequests = pgTable(
+  "password_help_requests",
+  {
+    id: id(),
+    schoolId: uuid("school_id")
+      .notNull()
+      .references(() => schools.id),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    ip: text("ip"),
+    createdAt: createdAt(),
+    resolvedAt: timestamp("resolved_at", { withTimezone: true }),
+    resolvedBy: uuid("resolved_by").references(() => users.id),
+    resolution: text("resolution"),
+  },
+  (t) => [index("pwhelp_open").on(t.schoolId, t.resolvedAt)],
 );
 
 // ---------- General audit log ----------

@@ -155,7 +155,7 @@ Fields shown when a teacher taps a student:
 ### 3.3 Non-functional requirements
 - **Works on any phone:** mobile-first **PWA** (installable from browser, "Add to Home Screen"). No app-store dependency. Native Android app on Play Store is optional later (one-time developer fee ~₹2,200).
 - **Simple for non-technical teachers:** "as simple as WhatsApp". Large tap targets, minimal typing.
-- **Security:** role-based access, row-level security, HTTPS, hashed passwords or OTP login, audit logs for attendance edits and fee records.
+- **Security:** role-based access, row-level security, HTTPS, hashed passwords (password-based login), audit logs for attendance edits and fee records.
 - **Privacy law:** handle children's data per India's **Digital Personal Data Protection (DPDP) Act, 2023** (parental consent, purpose limitation, minimal data, deletion on request).
 - **Data ownership:** the school owns all data, code, domain and accounts. Register domain/hosting/gateway in the **school's name** where possible, with Ayush as manager.
 - **Backups:** automatic daily database backups.
@@ -252,8 +252,8 @@ Every replacement for a Supabase feature is listed below. See `docs/DECISIONS.md
 | Frontend (system + website) | **Next.js (App Router) + TypeScript + Tailwind CSS** | One codebase for PWA, admin dashboard and public website; SSR for SEO. |
 | PWA | `next-pwa` or Serwist; Web Push (VAPID) | Installable app, free push notifications. |
 | Database | **PostgreSQL 16** + **Drizzle ORM** (`drizzle-kit` migrations) | Typed queries, plain SQL migrations. Postgres **Row Level Security** still enforces "parent sees only own child": each request runs in a transaction with `SET LOCAL app.user_id / app.role`, and policies read those settings. Server-side checks run as well. |
-| Auth | **Better Auth** (Drizzle adapter): phone OTP for parents/teachers, email + password for admin/principal | Replaces Supabase Auth. Sessions are stored in Postgres and cached in Redis. OTPs are sent by SMS (MSG91), or logged to the console in dev. |
-| Redis | **Redis 7** + **BullMQ** | OTP storage and TTL; rate limiting (OTP, login, enquiry form); job queues (notification dispatch, PDF generation, fee reminders, photo processing, scheduled jobs); dashboard cache; pub/sub for live dashboard updates. |
+| Auth | **Better Auth** (Drizzle adapter), **password-based login for everyone** (decided 2026-12-10): parents & teachers log in with **mobile number + password**, admin/principal with email or mobile + password. **No OTP / no SMS needed to log in.** | Replaces Supabase Auth. The office creates every account with a temporary password and gives it to the user on a printable login slip; the password must be changed at first login. Forgot password → the office resets it. Passwords are hashed (scrypt/Argon2). Sessions are stored in Postgres and cached in Redis. |
+| Redis | **Redis 7** + **BullMQ** | Rate limiting and lockout after failed logins; rate limiting on the enquiry form; job queues (notification dispatch, PDF generation, fee reminders, photo processing, scheduled jobs); dashboard cache; pub/sub for live dashboard updates. |
 | File storage | **S3-compatible object storage**, e.g. **Cloudflare R2** (10 GB free, no egress fees) | Replaces Supabase Storage. Private bucket; short-lived **presigned URLs** for results, receipts and materials; separate public prefix for approved website photos. |
 | Background worker | Separate Node process (`worker/`) running BullMQ consumers + repeatable jobs | Replaces Edge Functions and cron. |
 | Realtime | Server-Sent Events backed by Redis pub/sub | Replaces Supabase Realtime (live office dashboard). |
@@ -263,7 +263,7 @@ Every replacement for a Supabase feature is listed below. See `docs/DECISIONS.md
 | WhatsApp (optional) | WhatsApp Business API via a BSP | Utility-message alerts. |
 | PDFs | Upload PDFs to private storage; generate receipts/reports with `@react-pdf/renderer` or similar | Results, receipts, attendance reports. |
 | Charts | Recharts | Month-wise attendance, dashboard bars. |
-| Hosting | **One small VPS** (2 vCPU / 4 GB, e.g. Hetzner, DigitalOcean or a Hostinger VPS, ~₹500–900/month) running **Docker Compose**: `web` (Next.js), `worker`, `postgres`, `redis`, `caddy` (automatic HTTPS) | The long-running worker and Redis don't fit Vercel's serverless model; one VPS keeps the cost predictable. *(Pending final confirmation by Ayush; alternative: Vercel + managed Postgres such as Neon + managed Redis.)* |
+| Hosting | **One small VPS** (2 vCPU / 4 GB, e.g. Hetzner, DigitalOcean or a Hostinger VPS, ~₹500–900/month) running **Docker Compose**: `web` (Next.js), `worker`, `postgres`, `redis`, `caddy` (automatic HTTPS) | The long-running worker and Redis don't fit Vercel's serverless model; one VPS keeps the cost predictable. *(Deferred: Ayush will decide later. Alternative: Vercel + managed Postgres such as Neon + managed Redis.)* |
 | Backups | Nightly `pg_dump` (BullMQ repeatable job or cron) → encrypted upload to object storage; keep 30 daily + 12 monthly | Replaces Supabase backups. Test restores every month. |
 | Local dev | `docker compose up` for Postgres + Redis (+ MinIO for S3) | Same services as production. |
 | Domain | `.in` or `.com` (~₹800–1,200/year) | In the school's name. |
@@ -360,7 +360,7 @@ Timeline estimates shared with the school (keep realistic, add buffer):
 - [ ] Scaffold project + docker-compose (Postgres, Redis, MinIO)
 - [ ] Design tokens (section 5) and base UI components (cards, pills, house badges, avatar initials, tab bar)
 - [ ] i18n setup (en/hi/gu) with language switch persisted per user
-- [ ] Auth: phone OTP for parents/teachers; email/password for admin; role assignment
+- [ ] Auth: password login (mobile + password for parents/teachers, email/mobile + password for admin), temporary passwords + forced change, office reset, role assignment
 - [ ] DB migrations + RLS policies + seed data (section 5 dummy data)
 - [ ] CSV/Excel import for students, guardians, classes, teachers, houses
 - [ ] Teacher: home, class list, mark attendance, saved screen

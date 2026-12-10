@@ -25,7 +25,7 @@ When a feature is approved, add the date: `- [x] ✅ ATT-03 … (approved 2027-0
 | Module | Approved / Total |
 | --- | --- |
 | 0. Foundation & infrastructure | 0 / 16 |
-| 1. Accounts, login & roles | 0 / 15 |
+| 1. Accounts, login & roles | 0 / 16 |
 | 2. School setup & master data | 0 / 14 |
 | 3. Digital attendance | 0 / 19 |
 | 4. Parent notifications | 0 / 16 |
@@ -45,7 +45,7 @@ When a feature is approved, add the date: `- [x] ✅ ATT-03 … (approved 2027-0
 | 18. Website admin & SEO | 0 / 12 |
 | 19. PWA, performance & quality | 0 / 11 |
 | 20. Operations, launch & handover | 0 / 14 |
-| **Total** | **0 / 276** |
+| **Total** | **0 / 277** |
 
 ---
 
@@ -68,21 +68,23 @@ When a feature is approved, add the date: `- [x] ✅ ATT-03 … (approved 2027-0
 - [ ] FND-16 **MUST** Production Docker images (`web`, `worker`) + Caddy reverse proxy with auto HTTPS
 
 ## 1. Accounts, login & roles
+> Decision 2026-12-10: **password-based login for everyone** (no OTP, no SMS cost to log in).
 - [ ] AUTH-01 **MUST** Roles: Admin/Office, Principal, Teacher, Parent (Student role reserved for later)
-- [ ] AUTH-02 **MUST** Phone number + OTP login for parents and teachers
-- [ ] AUTH-03 **MUST** Email + password login for admin/principal (hashed with a strong algorithm)
-- [ ] AUTH-04 **MUST** OTP stored in Redis with expiry (5 min), max attempts, resend cooldown
-- [ ] AUTH-05 **MUST** Rate limiting on OTP requests and logins (per phone + per IP)
+- [ ] AUTH-02 **MUST** Parents & teachers log in with **mobile number + password**
+- [ ] AUTH-03 **MUST** Admin/principal log in with **email or mobile + password**
+- [ ] AUTH-04 **MUST** Passwords hashed (scrypt/Argon2), minimum length rules, never stored or logged in plain text
+- [ ] AUTH-05 **MUST** Rate limiting + temporary lockout after repeated failed logins (Redis, per account + per IP)
 - [ ] AUTH-06 **MUST** Secure sessions (httpOnly cookies), "stay logged in" on phone, logout
 - [ ] AUTH-07 **MUST** Logout from all devices; office can force-logout a user
 - [ ] AUTH-08 **MUST** Role-based route protection (teacher can't open admin pages, etc.)
-- [ ] AUTH-09 **MUST** Only pre-registered phone numbers can log in (no public sign-up)
+- [ ] AUTH-09 **MUST** No public sign-up: only accounts created by the office can log in
 - [ ] AUTH-10 **MUST** One parent account linked to **multiple children**; both parents can have their own login
 - [ ] AUTH-11 **MUST** Admin creates/edits/deactivates user accounts
-- [ ] AUTH-12 **SHOULD** Admin password reset by email
-- [ ] AUTH-13 **SHOULD** Change registered phone number (verified via OTP on new number)
-- [ ] AUTH-14 **SHOULD** First-login welcome + consent screen (links to DPDP consent, see SEC-08)
-- [ ] AUTH-15 **LATER** Student logins
+- [ ] AUTH-12 **MUST** Office generates a **temporary password** for each new account + printable / WhatsApp-shareable **login slip** (EN/HI/GU), single or bulk (whole class)
+- [ ] AUTH-13 **MUST** **Forced password change at first login**; users can change their own password any time
+- [ ] AUTH-14 **MUST** Forgot password: office resets to a new temporary password (reset is audited)
+- [ ] AUTH-15 **SHOULD** First-login welcome + consent screen (links to DPDP consent, see SEC-08)
+- [ ] AUTH-16 **LATER** Student logins
 
 ## 2. School setup & master data
 - [ ] SET-01 **MUST** School profile: name, logo, address, phone, email, board

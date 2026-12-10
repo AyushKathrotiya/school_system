@@ -1,0 +1,37 @@
+import { Queue } from "bullmq";
+import IORedis from "ioredis";
+import { env } from "@/lib/env";
+
+export const NOTIFICATIONS_QUEUE = "notifications";
+
+export type NotificationJobs = {
+  "attendance.notify": { sessionId: string };
+};
+
+const g = globalThis as unknown as { notificationsQueue?: Queue };
+
+function makeQueue() {
+  const connection = new IORedis(env.REDIS_URL, { maxRetriesPerRequest: null });
+  return new Queue(NOTIFICATIONS_QUEUE, {
+    connection,
+    defaultJobOptions: {
+      attempts: 5,
+      backoff: { type: "exponential", delay: 5_000 },
+      removeOnComplete: { age: 7 * 86400, count: 5000 },
+      removeOnFail: { age: 30 * 86400 },
+    },
+  });
+}
+
+export function notificationsQueue(): Queue {
+  if (!g.notificationsQueue) g.notificationsQueue = makeQueue();
+  return g.notificationsQueue;
+}
+
+/**
+ * Queue parent alerts for an attendance session. Safe to call more than once: the worker
+ * de-duplicates per student + record version, so parents never get the same alert twice.
+ */
+export async function enqueueAttendanceNotify(sessionId: string) {
+  await notificationsQueue().add("attendance.notify", { sessionId } satisfies NotificationJobs["attendance.notify"]);
+}

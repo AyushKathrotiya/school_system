@@ -1,0 +1,64 @@
+@import "tailwindcss";
+
+/* Design tokens: CLAUDE.md §5 (school system). */
+@theme {
+  --color-primary: #234e9a;
+  --color-primary-dark: #1a3b78;
+  --color-accent: #3a7be0;
+  --color-gold: #f3c744;
+  --color-bg: #f4f6fa;
+  --color-soft: #eaf0fa;
+  --color-ink: #1e2433;
+  --color-muted: #6b7385;
+  --color-line: #e3e8f1;
+  --color-success: #1f9d5c;
+  --color-success-soft: #e6f6ee;
+  --color-danger: #e5484d;
+  --color-danger-soft: #fdecec;
+  --color-warn-soft: #fdf6dc;
+  --color-house-red: #e5484d;
+  --color-house-blue: #2f6fe0;
+  --color-house-green: #1f9d5c;
+  --color-house-yellow: #e9b308;
+
+  --radius-card: 16px;
+  --radius-btn: 14px;
+
+  --font-sans: "Poppins", "Noto Sans Devanagari", "Noto Sans Gujarati", system-ui, sans-serif;
+
+  --shadow-card: 0 1px 2px rgb(30 36 51 / 0.04), 0 4px 16px rgb(30 36 51 / 0.06);
+}
+
+/* Gujarati text: Noto Sans Gujarati first (Poppins has no Gujarati glyphs). */
+:lang(gu) {
+  --font-sans: "Noto Sans Gujarati", "Poppins", system-ui, sans-serif;
+}
+/* Hindi: Poppins has Devanagari, but Noto reads better at small sizes. */
+:lang(hi) {
+  --font-sans: "Noto Sans Devanagari", "Poppins", system-ui, sans-serif;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
+
+/* Bottom safe area on phones with a home indicator. */
+.pb-safe {
+  padding-bottom: max(env(safe-area-inset-bottom), 0px);
+}
+
+@keyframes pop {
+  0% { transform: scale(0.6); opacity: 0; }
+  70% { transform: scale(1.08); opacity: 1; }
+  100% { transform: scale(1); }
+}
+.animate-pop {
+  animation: pop 0.45s ease-out both;
+}

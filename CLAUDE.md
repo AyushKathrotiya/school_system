@@ -16,9 +16,13 @@
 | Item | Detail |
 | --- | --- |
 | Developer / owner | **Ayush Kathrotiya**, former student of the school (**Batch of 2022**) |
-| Client | Ayush's own former school (name to be confirmed, see Open Questions) |
+| Client | **Pravinkumar G. Vora School**, run by **Sai Kiran Charitable Trust** (Founder Trustee: Pravinkumar G. Vora) |
+| Address | Mira Road (E), Thane – 401 107, Maharashtra |
+| Phone / email | 022 2811 0819 · 022 2812 6375 · pgvoraschool@gmail.com |
+| Motto | "Knowledge is Strength Supreme" |
+| Logo | Only a low-res signboard photo so far (`docs/assets/school-signboard-reference.png`). **Need the original high-res logo file.** Until then the app uses a "PGV" text badge. |
 | School contact | Vaishali Ma'am (teacher at the school; first point of contact) |
-| Region | India, likely Gujarat (parents use English, Hindi and Gujarati) |
+| Region | Mira Road, Thane, **Maharashtra**, India (parents use English, Hindi and Gujarati; Marathi to be confirmed) |
 | Product 1 | **Digital Attendance & School Management System** (Proposal 1) |
 | Product 2 | **Official School Website** (Proposal 2) |
 | Status | Proposal sent, first in-person meeting done, school shared requirements. Development starting. |
@@ -252,12 +256,12 @@ Every replacement for a Supabase feature is listed below. See `docs/DECISIONS.md
 | Frontend (system + website) | **Next.js (App Router) + TypeScript + Tailwind CSS** | One codebase for PWA, admin dashboard and public website; SSR for SEO. |
 | PWA | `next-pwa` or Serwist; Web Push (VAPID) | Installable app, free push notifications. |
 | Database | **PostgreSQL 16** + **Drizzle ORM** (`drizzle-kit` migrations) | Typed queries, plain SQL migrations. Postgres **Row Level Security** still enforces "parent sees only own child": each request runs in a transaction with `SET LOCAL app.user_id / app.role`, and policies read those settings. Server-side checks run as well. |
-| Auth | **Better Auth** (Drizzle adapter), **password-based login for everyone** (decided 2026-12-10): parents & teachers log in with **mobile number + password**, admin/principal with email or mobile + password. **No OTP / no SMS needed to log in.** | Replaces Supabase Auth. The office creates every account with a temporary password and gives it to the user on a printable login slip; the password must be changed at first login. Forgot password → the office resets it. Passwords are hashed (scrypt/Argon2). Sessions are stored in Postgres and cached in Redis. |
+| Auth | **Own auth module** (`src/lib/auth/`, see D-006), **password-based login for everyone** (decided 2026-12-10): parents & teachers log in with **mobile number + password**, admin/principal with email or mobile + password. **No OTP / no SMS needed to log in.** | Replaces Supabase Auth. The office creates every account with a temporary password and gives it to the user on a printable login slip; the password must be changed at first login. Forgot password → the office resets it. Passwords are hashed (scrypt/Argon2). Sessions are stored in Postgres and cached in Redis. |
 | Redis | **Redis 7** + **BullMQ** | Rate limiting and lockout after failed logins; rate limiting on the enquiry form; job queues (notification dispatch, PDF generation, fee reminders, photo processing, scheduled jobs); dashboard cache; pub/sub for live dashboard updates. |
 | File storage | **S3-compatible object storage**, e.g. **Cloudflare R2** (10 GB free, no egress fees) | Replaces Supabase Storage. Private bucket; short-lived **presigned URLs** for results, receipts and materials; separate public prefix for approved website photos. |
 | Background worker | Separate Node process (`worker/`) running BullMQ consumers + repeatable jobs | Replaces Edge Functions and cron. |
 | Realtime | Server-Sent Events backed by Redis pub/sub | Replaces Supabase Realtime (live office dashboard). |
-| i18n | `next-intl` with `en`, `hi`, `gu` | Language switch everywhere. |
+| i18n | `next-intl` (`createTranslator`) with `messages/en.json`, `hi.json`, `gu.json`; locale = user's saved preference (D-008) | Language switch everywhere. |
 | Payments | **Razorpay** (Payment Links / Checkout + webhooks) | UPI/cards/netbanking, common in India. |
 | SMS (optional) | DLT-compliant provider (e.g. MSG91) | Absent alerts for non-app parents. |
 | WhatsApp (optional) | WhatsApp Business API via a BSP | Utility-message alerts. |
@@ -357,7 +361,7 @@ Timeline estimates shared with the school (keep realistic, add buffer):
 
 ### Development checklist for Claude Code
 - [x] Confirm stack (Next.js + Tailwind + PostgreSQL + Redis; no Supabase)
-- [ ] Scaffold project + docker-compose (Postgres, Redis, MinIO)
+- [x] Scaffold project + docker-compose (Postgres, Redis, MinIO)
 - [ ] Design tokens (section 5) and base UI components (cards, pills, house badges, avatar initials, tab bar)
 - [ ] i18n setup (en/hi/gu) with language switch persisted per user
 - [ ] Auth: password login (mobile + password for parents/teachers, email/mobile + password for admin), temporary passwords + forced change, office reset, role assignment
@@ -380,6 +384,13 @@ Timeline estimates shared with the school (keep realistic, add buffer):
 - [ ] Daily backups, error monitoring, basic analytics
 - [ ] DPDP: consent capture, privacy policy page, data export/delete process
 - [ ] User guides: 1-page teacher guide, parent guide (EN/HI/GU)
+
+### Working notes (learned while building)
+- Next.js 16 with **Cache Components**: anything reading cookies/session must sit inside `<Suspense>`. Read `node_modules/next/dist/docs/` before using unfamiliar APIs.
+- `getCurrentUser()` is memoised per request. After changing the user (e.g. password) **don't `redirect()` from the server action**; return `{ ok, redirectTo }` and navigate in the client.
+- Under `withUser()` always select explicit columns from `users` (`school_app` cannot read `password_hash`).
+- Previous routes stay mounted but hidden (React Activity). In Playwright use `:visible` selectors.
+- Track progress in `docs/FEATURES.md` (🔨 in progress, 🟡 awaiting approval, ✅ only after Ayush approves).
 
 ### Coding conventions
 - TypeScript strict; small, readable components; server actions or route handlers for mutations.
@@ -425,7 +436,8 @@ Timetable, exam marks entry & auto report cards, transport/GPS tracking, library
 ---
 
 ## 13. Open questions (confirm with the school before/during build)
-1. Official **school name**, logo, address, board (GSEB/CBSE/other), classes offered (Nursery–10?).
+1. ~~School name, address~~ (known: see §0). Still needed: **high-res logo**, **board** (Maharashtra SSC / CBSE / ICSE?), classes offered (Nursery–10?), school website domain wish.
+1a. Should **Marathi** be added as a 4th language (school is in Maharashtra)? The i18n setup supports adding it easily.
 2. Number of **students, classes/sections and teachers**.
 3. **House names** (are they just Red/Blue/Green/Yellow or named houses?).
 4. **Day-wise or period-wise** attendance? Who marks it (class teacher only or every subject teacher)?

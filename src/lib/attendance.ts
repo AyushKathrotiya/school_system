@@ -1,3 +1,4 @@
+import { inCurrentYear } from "@/lib/year";
 import "server-only";
 import { and, asc, eq, inArray, sql } from "drizzle-orm";
 import {
@@ -57,12 +58,12 @@ export async function getTeacherDay(user: UserContext) {
       .from(teacherAssignments)
       .innerJoin(classes, eq(classes.id, teacherAssignments.classId))
       .leftJoin(subjects, eq(subjects.id, teacherAssignments.subjectId))
-      .where(eq(teacherAssignments.teacherId, user.id));
+      .where(and(eq(teacherAssignments.teacherId, user.id), inCurrentYear()));
 
     const ctClasses = await tx
       .select({ classId: classes.id, grade: classes.grade, section: classes.section, sortOrder: classes.sortOrder })
       .from(classes)
-      .where(eq(classes.classTeacherId, user.id));
+      .where(and(eq(classes.classTeacherId, user.id), inCurrentYear()));
 
     // Merge: one row per class (day-wise attendance is once per class per day).
     const byClass = new Map<string, { classId: string; name: string; subject: string | null; startsAt: string | null; isClassTeacher: boolean; sortOrder: number }>();

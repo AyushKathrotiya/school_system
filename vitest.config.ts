@@ -14,7 +14,17 @@ export default defineConfig({
   test: {
     environment: "node",
     globalSetup: ["tests/global-setup.ts"],
-    env: { DATABASE_URL: TEST_DB, NODE_ENV: "test" },
+    env: {
+      DATABASE_URL: TEST_DB,
+      NODE_ENV: "test",
+      STORAGE_DRIVER: "local",
+      STORAGE_DIR: ".data/test-files",
+      RAZORPAY_KEY_ID: "rzp_test_dummy",
+      RAZORPAY_KEY_SECRET: "test_key_secret",
+      RAZORPAY_WEBHOOK_SECRET: "test_webhook_secret",
+      BACKUP_PASSPHRASE: "",
+      SMTP_URL: "",
+    },
     fileParallelism: false,
     testTimeout: 30_000,
     hookTimeout: 120_000,

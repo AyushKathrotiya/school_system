@@ -44,3 +44,4 @@ next-env.d.ts
 /test-results/
 /uploads-dev/
 dump.rdb
+.data/

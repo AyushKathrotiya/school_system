@@ -8,11 +8,13 @@
  */
 import { sql } from "drizzle-orm";
 import {
+  bigint,
   boolean,
   date,
   index,
   integer,
   jsonb,
+  numeric,
   pgEnum,
   pgTable,
   primaryKey,
@@ -44,6 +46,16 @@ export const absenceReasonEnum = pgEnum("absence_reason", ["sick", "informed", "
 export const channelEnum = pgEnum("notification_channel", ["push", "sms", "whatsapp"]);
 export const deliveryStatusEnum = pgEnum("delivery_status", ["queued", "sent", "failed", "skipped"]);
 
+export const enrollmentOutcomeEnum = pgEnum("enrollment_outcome", ["promoted", "detained", "left", "passed_out"]);
+export const examStatusEnum = pgEnum("exam_status", ["draft", "open", "locked", "published"]);
+export const markStatusEnum = pgEnum("mark_status", ["scored", "absent", "exempt"]);
+export const noticeCategoryEnum = pgEnum("notice_category", ["event", "exam", "holiday", "circular", "meeting", "admissions"]);
+export const materialTypeEnum = pgEnum("material_type", ["notes", "video", "homework", "test"]);
+export const invoiceStatusEnum = pgEnum("invoice_status", ["pending", "paid", "cancelled"]);
+export const paymentStatusEnum = pgEnum("payment_status", ["created", "captured", "failed"]);
+export const enquiryStatusEnum = pgEnum("enquiry_status", ["new", "contacted", "closed"]);
+export const dataRequestKindEnum = pgEnum("data_request_kind", ["export", "delete"]);
+
 export type Role = (typeof roleEnum.enumValues)[number];
 export type Language = (typeof languageEnum.enumValues)[number];
 export type AttendanceStatus = (typeof attendanceStatusEnum.enumValues)[number];
@@ -55,6 +67,11 @@ export type SchoolSettings = {
   /** "all" = notify present and absent; "absent_only" = only absent/late/leave */
   notifyMode: "all" | "absent_only";
   timezone: string;
+  /** result rules (D-018); defaults in src/lib/services/grading.ts */
+  passPercent?: number;
+  gradeBands?: { grade: string; min: number }[];
+  /** office may record cash/cheque payments; online gateway on/off (D-022) */
+  onlineFees?: boolean;
 };
 
 // ---------- School setup ----------
@@ -414,3 +431,348 @@ export const auditLog = pgTable(
   },
   (t) => [index("audit_log_created").on(t.createdAt)],
 );
+
+// ---------- Year-by-year enrolment (D-017) ----------
+export type EnrollmentOutcome = (typeof enrollmentOutcomeEnum.enumValues)[number];
+/** One row per student per academic year: the class they were in and how the year ended. */
+export const studentEnrollments = pgTable(
+  "student_enrollments",
+  {
+    id: id(),
+    schoolId: uuid("school_id")
+      .notNull()
+      .references(() => schools.id),
+    studentId: uuid("student_id")
+      .notNull()
+      .references(() => students.id, { onDelete: "cascade" }),
+    academicYearId: uuid("academic_year_id")
+      .notNull()
+      .references(() => academicYears.id),
+    classId: uuid("class_id")
+      .notNull()
+      .references(() => classes.id),
+    rollNo: integer("roll_no"),
+    /** null while the year is running */
+    outcome: enrollmentOutcomeEnum("outcome"),
+    createdAt: createdAt(),
+  },
+  (t) => [uniqueIndex("enrollments_student_year").on(t.studentId, t.academicYearId), index("enrollments_class").on(t.classId)],
+);
+
+// ---------- Exams, marks and results (D-018) ----------
+export type ExamStatus = (typeof examStatusEnum.enumValues)[number];
+export type MarkStatus = (typeof markStatusEnum.enumValues)[number];
+/** An exam for one standard (all divisions) in one year, e.g. "First Term" for Std 7. */
+export const exams = pgTable(
+  "exams",
+  {
+    id: id(),
+    schoolId: uuid("school_id")
+      .notNull()
+      .references(() => schools.id),
+    academicYearId: uuid("academic_year_id")
+      .notNull()
+      .references(() => academicYears.id),
+    grade: text("grade").notNull(),
+    name: text("name").notNull(),
+    /** the year-end exam: its result pre-fills promotion */
+    isAnnual: boolean("is_annual").notNull().default(false),
+    status: examStatusEnum("status").notNull().default("draft"),
+    publishedAt: timestamp("published_at", { withTimezone: true }),
+    createdBy: uuid("created_by").references(() => users.id),
+    createdAt: createdAt(),
+  },
+  (t) => [uniqueIndex("exams_year_grade_name").on(t.academicYearId, t.grade, t.name)],
+);
+
+export const examSubjects = pgTable(
+  "exam_subjects",
+  {
+    id: id(),
+    examId: uuid("exam_id")
+      .notNull()
+      .references(() => exams.id, { onDelete: "cascade" }),
+    subjectId: uuid("subject_id")
+      .notNull()
+      .references(() => subjects.id),
+    maxMarks: smallint("max_marks").notNull(),
+    sortOrder: smallint("sort_order").notNull().default(0),
+  },
+  (t) => [uniqueIndex("exam_subjects_unique").on(t.examId, t.subjectId)],
+);
+
+export const marks = pgTable(
+  "marks",
+  {
+    examSubjectId: uuid("exam_subject_id")
+      .notNull()
+      .references(() => examSubjects.id, { onDelete: "cascade" }),
+    studentId: uuid("student_id")
+      .notNull()
+      .references(() => students.id, { onDelete: "cascade" }),
+    marks: numeric("marks", { precision: 5, scale: 1, mode: "number" }),
+    status: markStatusEnum("status").notNull().default("scored"),
+    enteredBy: uuid("entered_by").references(() => users.id),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.examSubjectId, t.studentId] })],
+);
+
+export const examResults = pgTable(
+  "exam_results",
+  {
+    examId: uuid("exam_id")
+      .notNull()
+      .references(() => exams.id, { onDelete: "cascade" }),
+    studentId: uuid("student_id")
+      .notNull()
+      .references(() => students.id, { onDelete: "cascade" }),
+    classId: uuid("class_id")
+      .notNull()
+      .references(() => classes.id),
+    total: numeric("total", { precision: 7, scale: 1, mode: "number" }).notNull(),
+    maxTotal: integer("max_total").notNull(),
+    percentage: numeric("percentage", { precision: 5, scale: 2, mode: "number" }).notNull(),
+    grade: text("grade").notNull(),
+    passed: boolean("passed").notNull(),
+    /** rank within the division (ties share a rank); null if not passed */
+    rank: smallint("rank"),
+    /** storage key of the generated report card PDF */
+    fileKey: text("file_key"),
+    computedAt: timestamp("computed_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.examId, t.studentId] })],
+);
+
+// ---------- Notices (R3) ----------
+export type NoticeCategory = (typeof noticeCategoryEnum.enumValues)[number];
+export const notices = pgTable(
+  "notices",
+  {
+    id: id(),
+    schoolId: uuid("school_id")
+      .notNull()
+      .references(() => schools.id),
+    category: noticeCategoryEnum("category").notNull(),
+    titleEn: text("title_en").notNull(),
+    bodyEn: text("body_en").notNull(),
+    titleHi: text("title_hi"),
+    bodyHi: text("body_hi"),
+    titleGu: text("title_gu"),
+    bodyGu: text("body_gu"),
+    attachmentKey: text("attachment_key"),
+    attachmentName: text("attachment_name"),
+    /** empty = whole school */
+    targetClassIds: uuid("target_class_ids").array().notNull().default(sql`'{}'::uuid[]`),
+    showOnWebsite: boolean("show_on_website").notNull().default(false),
+    /** null = draft; a future time = scheduled */
+    publishAt: timestamp("publish_at", { withTimezone: true }),
+    notifiedAt: timestamp("notified_at", { withTimezone: true }),
+    createdBy: uuid("created_by")
+      .notNull()
+      .references(() => users.id),
+    createdAt: createdAt(),
+  },
+  (t) => [index("notices_school_publish").on(t.schoolId, t.publishAt)],
+);
+
+// ---------- Events & photos (R4) ----------
+export const events = pgTable(
+  "events",
+  {
+    id: id(),
+    schoolId: uuid("school_id")
+      .notNull()
+      .references(() => schools.id),
+    title: text("title").notNull(),
+    description: text("description"),
+    venue: text("venue"),
+    startsAt: timestamp("starts_at", { withTimezone: true }).notNull(),
+    endsAt: timestamp("ends_at", { withTimezone: true }),
+    coverPhotoId: uuid("cover_photo_id"),
+    showOnWebsite: boolean("show_on_website").notNull().default(false),
+    reminderSentAt: timestamp("reminder_sent_at", { withTimezone: true }),
+    createdBy: uuid("created_by").references(() => users.id),
+    createdAt: createdAt(),
+  },
+  (t) => [index("events_school_starts").on(t.schoolId, t.startsAt)],
+);
+
+export const eventPhotos = pgTable(
+  "event_photos",
+  {
+    id: id(),
+    eventId: uuid("event_id")
+      .notNull()
+      .references(() => events.id, { onDelete: "cascade" }),
+    fileKey: text("file_key").notNull(),
+    thumbKey: text("thumb_key").notNull(),
+    width: integer("width"),
+    height: integer("height"),
+    /** approved for the public website gallery */
+    isPublic: boolean("is_public").notNull().default(false),
+    uploadedBy: uuid("uploaded_by").references(() => users.id),
+    createdAt: createdAt(),
+  },
+  (t) => [index("event_photos_event").on(t.eventId)],
+);
+
+// ---------- Study materials ----------
+export type MaterialType = (typeof materialTypeEnum.enumValues)[number];
+export const materials = pgTable(
+  "materials",
+  {
+    id: id(),
+    schoolId: uuid("school_id")
+      .notNull()
+      .references(() => schools.id),
+    classId: uuid("class_id")
+      .notNull()
+      .references(() => classes.id, { onDelete: "cascade" }),
+    subjectId: uuid("subject_id")
+      .notNull()
+      .references(() => subjects.id),
+    chapter: text("chapter"),
+    title: text("title").notNull(),
+    description: text("description"),
+    type: materialTypeEnum("type").notNull(),
+    fileKey: text("file_key"),
+    fileName: text("file_name"),
+    videoUrl: text("video_url"),
+    dueDate: date("due_date"),
+    uploadedBy: uuid("uploaded_by")
+      .notNull()
+      .references(() => users.id),
+    createdAt: createdAt(),
+  },
+  (t) => [index("materials_class_created").on(t.classId, t.createdAt)],
+);
+
+// ---------- Fees (R5) ----------
+export type InvoiceStatus = (typeof invoiceStatusEnum.enumValues)[number];
+/** A fee item for a standard in a year, e.g. "Term 1 tuition" ₹12,000 due 15 Jun. Amounts in paise. */
+export const feeStructures = pgTable("fee_structures", {
+  id: id(),
+  schoolId: uuid("school_id")
+    .notNull()
+    .references(() => schools.id),
+  academicYearId: uuid("academic_year_id")
+    .notNull()
+    .references(() => academicYears.id),
+  grade: text("grade").notNull(),
+  name: text("name").notNull(),
+  amountPaise: bigint("amount_paise", { mode: "number" }).notNull(),
+  dueDate: date("due_date").notNull(),
+  createdAt: createdAt(),
+});
+
+export const feeInvoices = pgTable(
+  "fee_invoices",
+  {
+    id: id(),
+    schoolId: uuid("school_id")
+      .notNull()
+      .references(() => schools.id),
+    studentId: uuid("student_id")
+      .notNull()
+      .references(() => students.id, { onDelete: "cascade" }),
+    structureId: uuid("structure_id").references(() => feeStructures.id),
+    title: text("title").notNull(),
+    amountPaise: bigint("amount_paise", { mode: "number" }).notNull(),
+    dueDate: date("due_date").notNull(),
+    status: invoiceStatusEnum("status").notNull().default("pending"),
+    paidAt: timestamp("paid_at", { withTimezone: true }),
+    receiptNo: text("receipt_no"),
+    lastReminderAt: timestamp("last_reminder_at", { withTimezone: true }),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    uniqueIndex("invoices_student_structure").on(t.studentId, t.structureId),
+    uniqueIndex("invoices_receipt_no").on(t.schoolId, t.receiptNo),
+    index("invoices_status_due").on(t.schoolId, t.status, t.dueDate),
+  ],
+);
+
+export const payments = pgTable(
+  "payments",
+  {
+    id: id(),
+    schoolId: uuid("school_id")
+      .notNull()
+      .references(() => schools.id),
+    invoiceId: uuid("invoice_id")
+      .notNull()
+      .references(() => feeInvoices.id),
+    /** "razorpay" or "offline" (cash / cheque / bank transfer recorded by the office) */
+    gateway: text("gateway").notNull(),
+    orderId: text("order_id"),
+    paymentId: text("payment_id"),
+    amountPaise: bigint("amount_paise", { mode: "number" }).notNull(),
+    status: paymentStatusEnum("status").notNull().default("created"),
+    method: text("method"),
+    note: text("note"),
+    paidAt: timestamp("paid_at", { withTimezone: true }),
+    createdBy: uuid("created_by").references(() => users.id),
+    raw: jsonb("raw").$type<Record<string, unknown>>(),
+    createdAt: createdAt(),
+  },
+  (t) => [uniqueIndex("payments_order").on(t.orderId), uniqueIndex("payments_payment").on(t.paymentId), index("payments_invoice").on(t.invoiceId)],
+);
+
+/** Webhook deliveries already processed (idempotency: the gateway retries). */
+export const webhookEvents = pgTable("webhook_events", {
+  id: text("id").primaryKey(),
+  gateway: text("gateway").notNull(),
+  receivedAt: timestamp("received_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+// ---------- Website enquiries ----------
+export const admissionEnquiries = pgTable(
+  "admission_enquiries",
+  {
+    id: id(),
+    schoolId: uuid("school_id")
+      .notNull()
+      .references(() => schools.id),
+    studentName: text("student_name").notNull(),
+    classApplying: text("class_applying").notNull(),
+    parentName: text("parent_name").notNull(),
+    mobile: text("mobile").notNull(),
+    message: text("message"),
+    status: enquiryStatusEnum("status").notNull().default("new"),
+    ip: text("ip"),
+    createdAt: createdAt(),
+  },
+  (t) => [index("enquiries_school_created").on(t.schoolId, t.createdAt)],
+);
+
+// ---------- Privacy (DPDP Act 2023) ----------
+export const consents = pgTable(
+  "consents",
+  {
+    id: id(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    /** version of the privacy notice that was accepted */
+    version: text("version").notNull(),
+    acceptedAt: timestamp("accepted_at", { withTimezone: true }).notNull().defaultNow(),
+    ip: text("ip"),
+  },
+  (t) => [uniqueIndex("consents_user_version").on(t.userId, t.version)],
+);
+
+export const dataRequests = pgTable("data_requests", {
+  id: id(),
+  schoolId: uuid("school_id")
+    .notNull()
+    .references(() => schools.id),
+  userId: uuid("user_id")
+    .notNull()
+    .references(() => users.id, { onDelete: "cascade" }),
+  kind: dataRequestKindEnum("kind").notNull(),
+  note: text("note"),
+  createdAt: createdAt(),
+  resolvedAt: timestamp("resolved_at", { withTimezone: true }),
+  resolvedBy: uuid("resolved_by").references(() => users.id),
+});

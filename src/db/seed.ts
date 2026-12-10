@@ -211,6 +211,39 @@ async function main() {
     { schoolId: school.id, date: "2027-01-26", name: "Republic Day" },
   ]);
 
+  // Demo content for the other modules: a notice, events, a fee term and a draft exam.
+  const admin = staff[0];
+  const day = 86400_000;
+  await db.insert(s.notices).values([
+    {
+      schoolId: school.id,
+      category: "holiday",
+      titleEn: "Christmas holiday",
+      bodyEn: "School will remain closed on 25 December.",
+      titleHi: "क्रिसमस की छुट्टी",
+      bodyHi: "25 दिसंबर को स्कूल बंद रहेगा।",
+      titleGu: "નાતાલની રજા",
+      bodyGu: "25 ડિસેમ્બરે શાળા બંધ રહેશે.",
+      showOnWebsite: true,
+      publishAt: now,
+      notifiedAt: now,
+      createdBy: admin.id,
+    },
+    { schoolId: school.id, category: "meeting", titleEn: "7-B parent–teacher meeting", bodyEn: "Saturday, 10 am, in Class 7-B.", targetClassIds: [cls["7-B"]], publishAt: now, notifiedAt: now, createdBy: kavita.id },
+  ]);
+  await db.insert(s.events).values([
+    { schoolId: school.id, title: "Annual Day", venue: "School hall", description: "Songs, dances and prize distribution.", startsAt: new Date(now.getTime() + 20 * day), showOnWebsite: true, createdBy: admin.id },
+    { schoolId: school.id, title: "Sports Day", venue: "School ground", startsAt: new Date(now.getTime() - 30 * day), showOnWebsite: true, createdBy: admin.id },
+  ]);
+  const [fee] = await db
+    .insert(s.feeStructures)
+    .values({ schoolId: school.id, academicYearId: year.id, grade: "7", name: "Term 1 fees", amountPaise: 650000, dueDate: "2026-07-15" })
+    .returning();
+  const grade7 = studentRows.filter((r) => r.classId === cls["7-A"] || r.classId === cls["7-B"]);
+  await db.insert(s.feeInvoices).values(grade7.map((st) => ({ schoolId: school.id, studentId: st.id, structureId: fee.id, title: fee.name, amountPaise: fee.amountPaise, dueDate: fee.dueDate })));
+  const [exam] = await db.insert(s.exams).values({ schoolId: school.id, academicYearId: year.id, grade: "7", name: "Unit Test 1", status: "draft", createdBy: admin.id }).returning();
+  await db.insert(s.examSubjects).values(["English", "Maths", "Science"].map((n, i) => ({ examId: exam.id, subjectId: subject[n], maxMarks: 25, sortOrder: i })));
+
   console.log(`Seeded ${studentRows.length} students, ${parentUsers.length + 2} parents, ${classRows.length} classes.`);
   await pool.end();
 }

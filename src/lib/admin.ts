@@ -1,3 +1,4 @@
+import { inCurrentYear } from "@/lib/year";
 import "server-only";
 import { and, asc, eq, sql } from "drizzle-orm";
 import { attendanceRecords, attendanceSessions, classes, students } from "@/db/schema";
@@ -13,7 +14,7 @@ export async function getTodayOverview(user: UserContext) {
         classId: classes.id,
         grade: classes.grade,
         section: classes.section,
-        total: sql<number>`(SELECT count(*)::int FROM ${students} s WHERE s.class_id = ${classes.id} AND s.status = 'active')`,
+        total: sql<number>`(SELECT count(*)::int FROM ${students} s WHERE s.class_id = "classes"."id" AND s.status = 'active')`,
         markedAt: attendanceSessions.markedAt,
         present: sql<number>`count(${attendanceRecords.id}) FILTER (WHERE ${attendanceRecords.status} IN ('present','late'))::int`,
         absent: sql<number>`count(${attendanceRecords.id}) FILTER (WHERE ${attendanceRecords.status} IN ('absent','leave'))::int`,
@@ -24,6 +25,7 @@ export async function getTodayOverview(user: UserContext) {
         and(eq(attendanceSessions.classId, classes.id), eq(attendanceSessions.date, date), eq(attendanceSessions.period, 0)),
       )
       .leftJoin(attendanceRecords, eq(attendanceRecords.sessionId, attendanceSessions.id))
+      .where(inCurrentYear())
       .groupBy(classes.id, attendanceSessions.markedAt)
       .orderBy(asc(classes.sortOrder));
     return { date, rows };

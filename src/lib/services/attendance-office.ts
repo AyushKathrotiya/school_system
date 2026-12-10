@@ -3,6 +3,7 @@
  * past days (a note is required), and set absence reasons. Every change is written to
  * attendance_audit by a database trigger, with who changed it and the note.
  */
+import { inCurrentYear } from "@/lib/year";
 import { and, asc, desc, eq, isNotNull, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import {
@@ -220,7 +221,7 @@ export async function getAttendanceHistory(user: UserContext, sessionId: string)
 export async function unmarkedClasses(user: UserContext, date: string) {
   checkDate(date);
   return staffTx(user, async (tx) => {
-    const all = await tx.select({ id: classes.id, grade: classes.grade, section: classes.section }).from(classes).orderBy(asc(classes.sortOrder), asc(classes.section));
+    const all = await tx.select({ id: classes.id, grade: classes.grade, section: classes.section }).from(classes).where(inCurrentYear()).orderBy(asc(classes.sortOrder), asc(classes.section));
     const marked = await tx
       .select({ classId: attendanceSessions.classId })
       .from(attendanceSessions)

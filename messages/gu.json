@@ -191,7 +191,25 @@
     "leaveBody": "{name} આજે ધોરણ {className} માં રજા પર નોંધાયા છે.",
     "correctionPrefix": "સુધારો: ",
     "pastTitle": "📝 {firstName} ની હાજરી અપડેટ થઈ",
-    "pastBody": "વર્ગ {className} માં {date} માટે {name} ની હાજરી {status} માં બદલવામાં આવી છે."
+    "pastBody": "વર્ગ {className} માં {date} માટે {name} ની હાજરી {status} માં બદલવામાં આવી છે.",
+    "resultTitle": "📄 {firstName}નું પરિણામ આવી ગયું છે",
+    "resultBody": "{firstName}નું {exam} પરિણામ પ્રકાશિત થયું છે. રિપોર્ટ કાર્ડ જોવા અને ડાઉનલોડ કરવા ટેપ કરો.",
+    "noticeTitle": "📢 {title}",
+    "homeworkTitle": "📝 {firstName} માટે નવું {type}",
+    "homeworkBody": "{subject}: {title}",
+    "homeworkDue": " ({date} સુધી)",
+    "eventTitle": "📅 યાદ અપાવવું: {title}",
+    "eventBody": "{date}, {time}{venue}.",
+    "feeTitle": "💳 {firstName}ની ફી યાદ",
+    "feeBody": "{fee}: {amount}, છેલ્લી તારીખ {date}. તમે એપમાં ચૂકવણી કરી શકો છો.",
+    "feePaidTitle": "✅ ફી મળી ગઈ",
+    "feePaidBody": "{firstName} ({fee}) માટે {amount} મળ્યા. રસીદ {receipt} એપમાં છે.",
+    "materialTypes": {
+      "notes": "નોંધ",
+      "video": "વિડિયો",
+      "homework": "ગૃહકાર્ય",
+      "test": "ટેસ્ટ"
+    }
   },
   "setup": {
     "title": "તમારું એકાઉન્ટ સેટ કરો",

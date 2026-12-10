@@ -52,7 +52,7 @@ describe("RLS", () => {
   it("office admin sees the whole school", async () => {
     const admin = await userByEmail("admin@pgvora.test");
     const rows = await withUser(admin, (tx) => tx.select({ id: students.id }).from(students));
-    const all = await systemDb.select({ id: students.id }).from(students);
+    const all = await systemDb.select({ id: students.id }).from(students).where(eq(students.schoolId, admin.schoolId));
     expect(rows).toHaveLength(all.length); // every student in the school (202 in the seed)
     expect(all.length).toBeGreaterThanOrEqual(202);
   });

@@ -8,7 +8,22 @@ export type NotificationJobs = {
   "attendance.notify": { sessionId: string };
   /** carries only the request id: no secrets are ever put in Redis job data */
   "mail.help_request": { requestId: string };
+  "alerts.result": { examId: string };
+  "alerts.notice": { noticeId: string };
+  "alerts.material": { materialId: string };
+  "alerts.fee_paid": { invoiceId: string };
+  "alerts.fee_reminder": { invoiceIds: string[]; stamp: string };
+  /** repeatable: event reminders, scheduled notices */
+  "cron.hourly": Record<string, never>;
+  /** repeatable: overdue fee reminders (weekly per invoice), database backup */
+  "cron.daily": Record<string, never>;
 };
+
+type JobName = keyof NotificationJobs;
+/** Queue a job. `jobId` makes it idempotent (the same id is only queued once). */
+export async function enqueue<N extends JobName>(name: N, data: NotificationJobs[N], jobId?: string) {
+  await notificationsQueue().add(name, data, jobId ? { jobId } : undefined);
+}
 
 const g = globalThis as unknown as { notificationsQueue?: Queue };
 

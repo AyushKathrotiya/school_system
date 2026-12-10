@@ -1,4 +1,5 @@
 /** Classes and teacher assignments (office only). */
+import { inCurrentYear } from "@/lib/year";
 import { and, asc, eq, sql } from "drizzle-orm";
 import { classes, students, subjects, teacherAssignments, users } from "@/db/schema";
 import type { Tx, UserContext } from "@/lib/db";
@@ -18,7 +19,8 @@ export function gradeSortKey(grade: string): number {
   return Number.isFinite(n) ? 10 + n : 50;
 }
 
-export async function listClasses(user: UserContext) {
+/** Classes of the current year (default), or of another year (e.g. next year during promotion). */
+export async function listClasses(user: UserContext, yearId?: string) {
   return staffTx(user, async (tx) => {
     const rows = await tx
       .select({
@@ -28,10 +30,11 @@ export async function listClasses(user: UserContext) {
         sortOrder: classes.sortOrder,
         classTeacherId: classes.classTeacherId,
         classTeacherName: users.name,
-        students: sql<number>`(SELECT count(*)::int FROM ${students} s WHERE s.class_id = ${classes.id} AND s.status = 'active')`,
+        students: sql<number>`(SELECT count(*)::int FROM ${students} s WHERE s.class_id = "classes"."id" AND s.status = 'active')`,
       })
       .from(classes)
       .leftJoin(users, eq(users.id, classes.classTeacherId))
+      .where(yearId ? eq(classes.academicYearId, yearId) : inCurrentYear())
       .orderBy(asc(classes.sortOrder), asc(classes.grade), asc(classes.section));
     return rows.map((r) => ({ ...r, name: className(r) }));
   });
@@ -39,7 +42,7 @@ export async function listClasses(user: UserContext) {
 
 /** Look up a class by its display name, e.g. "7-B" or "Jr. KG-A" (case-insensitive). */
 export async function findClassByName(tx: Tx, name: string) {
-  const all = await tx.select({ id: classes.id, grade: classes.grade, section: classes.section }).from(classes);
+  const all = await tx.select({ id: classes.id, grade: classes.grade, section: classes.section }).from(classes).where(inCurrentYear());
   const key = name.trim().toLowerCase().replace(/\s+/g, "");
   return all.find((c) => className(c).toLowerCase().replace(/\s+/g, "") === key) ?? null;
 }

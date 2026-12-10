@@ -392,6 +392,10 @@ Timeline estimates shared with the school (keep realistic, add buffer):
 - `getCurrentUser()` is memoised per request. After changing the user (e.g. password) **don't `redirect()` from the server action**; return `{ ok, redirectTo }` and navigate in the client.
 - Under `withUser()` always select explicit columns from `users` (`school_app` cannot read `password_hash`).
 - Previous routes stay mounted but hidden (React Activity). In Playwright use `:visible` selectors.
+- Files: always through `src/lib/storage.ts` and serve them via `/files/<kind>/<id>` (RLS-checked), never public URLs (D-020).
+- Raw `sql` subqueries in a select: write the outer column as `"table"."column"`; `${table.col}` renders unqualified and can silently match the inner table.
+- PDF text goes through `latin()` automatically (fonts from `newDoc()`); standard fonts cannot draw Hindi/Gujarati (D-021).
+- Operations, backups and restore: `docs/OPERATIONS.md`.
 - Track progress in `docs/FEATURES.md` (🔨 in progress, 🟡 verifying, ✅ done once tested and checked; no approval wait).
 
 ### Coding conventions
@@ -433,7 +437,8 @@ Pricing plan prepared for the client (approximate, INR, before 18% GST if applic
 ---
 
 ## 12. Out of scope for now (Phase 2 ideas)
-Timetable, exam marks entry & auto report cards, transport/GPS tracking, library, staff payroll/HR, biometric/RFID attendance, native iOS/Android store apps, chat between parents and teachers beyond simple contact.
+> Exam marks entry, auto report cards and year-end promotion were moved into scope by Ayush on 2026-12-10 (D-017, D-018); quote them separately if needed.
+Timetable, transport/GPS tracking, library, staff payroll/HR, biometric/RFID attendance, native iOS/Android store apps, chat between parents and teachers beyond simple contact.
 
 ---
 

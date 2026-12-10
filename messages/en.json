@@ -191,7 +191,25 @@
     "leaveBody": "{name} was marked on Leave in Class {className} today.",
     "correctionPrefix": "Correction: ",
     "pastTitle": "📝 Attendance updated for {firstName}",
-    "pastBody": "{name}'s attendance for {date} in Class {className} was updated to {status}."
+    "pastBody": "{name}'s attendance for {date} in Class {className} was updated to {status}.",
+    "resultTitle": "📄 {firstName}'s result is out",
+    "resultBody": "{exam} result for {firstName} is published. Tap to view and download the report card.",
+    "noticeTitle": "📢 {title}",
+    "homeworkTitle": "📝 New {type} for {firstName}",
+    "homeworkBody": "{subject}: {title}",
+    "homeworkDue": " (due {date})",
+    "eventTitle": "📅 Reminder: {title}",
+    "eventBody": "{date} at {time}{venue}.",
+    "feeTitle": "💳 Fee reminder for {firstName}",
+    "feeBody": "{fee}: {amount} due on {date}. You can pay in the app.",
+    "feePaidTitle": "✅ Fee received",
+    "feePaidBody": "{amount} received for {firstName} ({fee}). Receipt {receipt} is in the app.",
+    "materialTypes": {
+      "notes": "notes",
+      "video": "video",
+      "homework": "homework",
+      "test": "test"
+    }
   },
   "setup": {
     "title": "Set up your account",

@@ -8,6 +8,7 @@
  * Parents:  matched by mobile number, so siblings get one shared login automatically.
  * New accounts get no usable password until the office prints login slips.
  */
+import { inCurrentYear } from "@/lib/year";
 import { randomBytes } from "node:crypto";
 import { parse as parseCsv } from "csv-parse/sync";
 import ExcelJS from "exceljs";
@@ -151,7 +152,7 @@ const key = (token: string) => `import:${token}`;
 
 /** Load lookup tables once per preview. */
 async function lookups(tx: Tx) {
-  const classRows = await tx.select({ id: classes.id, grade: classes.grade, section: classes.section, classTeacherId: classes.classTeacherId }).from(classes);
+  const classRows = await tx.select({ id: classes.id, grade: classes.grade, section: classes.section, classTeacherId: classes.classTeacherId }).from(classes).where(inCurrentYear());
   const houseRows = await tx.select({ id: houses.id, name: houses.name, color: houses.color }).from(houses);
   const subjectRows = await tx.select({ id: subjects.id, name: subjects.name }).from(subjects);
   const norm = (s: string) => s.trim().toLowerCase().replace(/\s+/g, "");

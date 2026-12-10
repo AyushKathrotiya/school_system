@@ -6,11 +6,20 @@ import { Worker } from "bullmq";
 import IORedis from "ioredis";
 import { systemDb } from "@/lib/db";
 import { env } from "@/lib/env";
-import { NOTIFICATIONS_QUEUE, type NotificationJobs } from "@/lib/queue";
+import { NOTIFICATIONS_QUEUE, notificationsQueue, type NotificationJobs } from "@/lib/queue";
 import { notifyAttendanceSession } from "@/lib/notifications/attendance";
 import { mailOfficeHelpRequest } from "@/lib/notifications/office-mail";
+import { eventReminders, feePaidAlerts, feeReminderAlerts, materialAlerts, noticeAlerts, resultAlerts } from "@/lib/notifications/alerts";
+import { runScheduledNotices } from "@/lib/services/notices";
+import { dueFeeReminders } from "@/lib/services/fees";
+import { runBackup } from "@/lib/backup";
 
 const connection = new IORedis(env.REDIS_URL, { maxRetriesPerRequest: null });
+
+function log(name: string, res: unknown) {
+  console.log(`[${name}]`, JSON.stringify(res));
+  return res;
+}
 
 const worker = new Worker(
   NOTIFICATIONS_QUEUE,
@@ -28,6 +37,22 @@ const worker = new Worker(
         console.log(`[mail.help_request] request=${requestId} sent=${res.sent}`);
         return res;
       }
+      case "alerts.result":
+        return log(job.name, await resultAlerts(systemDb, (job.data as NotificationJobs["alerts.result"]).examId));
+      case "alerts.notice":
+        return log(job.name, await noticeAlerts(systemDb, (job.data as NotificationJobs["alerts.notice"]).noticeId));
+      case "alerts.material":
+        return log(job.name, await materialAlerts(systemDb, (job.data as NotificationJobs["alerts.material"]).materialId));
+      case "alerts.fee_paid":
+        return log(job.name, await feePaidAlerts(systemDb, (job.data as NotificationJobs["alerts.fee_paid"]).invoiceId));
+      case "alerts.fee_reminder": {
+        const d = job.data as NotificationJobs["alerts.fee_reminder"];
+        return log(job.name, await feeReminderAlerts(systemDb, d.invoiceIds, d.stamp));
+      }
+      case "cron.hourly":
+        return log(job.name, { events: await eventReminders(systemDb), notices: await runScheduledNotices(systemDb) });
+      case "cron.daily":
+        return log(job.name, { fees: await dueFeeReminders(systemDb), backup: await runBackup() });
       default:
         throw new Error(`Unknown job ${job.name}`);
     }
@@ -37,6 +62,11 @@ const worker = new Worker(
 
 worker.on("failed", (job, err) => console.error(`[worker] job ${job?.name} ${job?.id} failed:`, err.message));
 worker.on("ready", () => console.log("[worker] ready, waiting for jobs"));
+
+// Repeatable jobs (BullMQ keeps one schedule per name, so restarts do not duplicate them).
+const q = notificationsQueue();
+await q.upsertJobScheduler("hourly", { pattern: "5 * * * *", tz: "Asia/Kolkata" }, { name: "cron.hourly", data: {} });
+await q.upsertJobScheduler("daily", { pattern: "30 2 * * *", tz: "Asia/Kolkata" }, { name: "cron.daily", data: {} });
 
 async function shutdown() {
   await worker.close();

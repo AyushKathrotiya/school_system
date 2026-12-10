@@ -5,6 +5,7 @@ Attendance & school management PWA and official website for **Pravinkumar G. Vor
 - **Project brief:** [`CLAUDE.md`](CLAUDE.md)
 - **Feature checklist (approval tracking):** [`docs/FEATURES.md`](docs/FEATURES.md)
 - **Decisions log:** [`docs/DECISIONS.md`](docs/DECISIONS.md)
+- **Operations (backups, restore, Razorpay webhook):** [`docs/OPERATIONS.md`](docs/OPERATIONS.md)
 - **Milestone screenshots:** [`docs/screenshots/`](docs/screenshots/)
 
 Stack: Next.js 16 (App Router) · TypeScript · Tailwind CSS 4 · PostgreSQL 16 (Drizzle ORM, Row Level Security) · Redis 7 (BullMQ) · Web Push · next-intl (EN / HI / GU).
@@ -46,11 +47,12 @@ Accounts start without a password: the office gives a one-time **setup code** (l
 | Command | What it does |
 | --- | --- |
 | `npm run dev` / `build` / `start` | Next.js app |
-| `npm run worker` | Background worker (BullMQ): parent notifications |
-| `npm test` | Vitest: RLS, attendance save, notification idempotency, office services and import (uses database `school_test`) |
+| `npm run worker` | Background worker (BullMQ): parent alerts, notices, fee and event reminders, nightly backup |
+| `npm test` | Vitest: RLS, attendance, alerts, office services, import, exams & results, promotion, notices, events, materials, fees & Razorpay webhooks, privacy, enquiries, backups, reports (uses database `school_test`) |
 | `npm run lint` / `typecheck` | ESLint / TypeScript |
 | `npm run db:generate` | Create a migration from `src/db/schema.ts` |
 | `npm run db:migrate` / `db:seed` | Apply migrations / load demo data (wipes data!) |
+| `npx tsx --env-file=.env scripts/restore-backup.ts <backup>` | Restore a backup into `RESTORE_DATABASE_URL` (see `docs/OPERATIONS.md`) |
 
 ## Layout
 
@@ -61,7 +63,12 @@ src/app/(app)/parent  parent PWA screens
 src/app/(app)/admin   office dashboard + plain HTML management screens (students, classes, accounts, import, attendance, settings, audit)
 src/app/actions       server actions (mutations)
 src/lib               db + withUser() RLS helper, auth, attendance, notifications, queue, i18n
-src/lib/services      office business logic (accounts, classes, students, importer, attendance-office, school, audit)
+src/lib/services      business logic: accounts, classes, students, importer, attendance-office, school, audit,
+                      exams + grading (results), promotion, notices, events, materials, fees, privacy, enquiries, reports
+src/lib/pdf           report card, fee receipt, attendance report (pdf-lib)
+src/lib/storage.ts    private file storage (local disk in dev, S3/R2 in production)
+src/app/files         authorised file downloads; src/app/public-photos: approved website photos
+src/app/api/razorpay  payment webhook
 src/db                schema.ts, migrations (incl. 0001_rls.sql), seed.ts
 src/worker            background worker
 messages/             en.json, hi.json, gu.json

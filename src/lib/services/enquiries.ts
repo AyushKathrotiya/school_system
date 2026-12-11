@@ -1,10 +1,11 @@
 /** Admission enquiries from the public website form: stored, office emailed, rate-limited per IP. */
 import { desc, eq } from "drizzle-orm";
-import { admissionEnquiries, schools } from "@/db/schema";
+import { admissionEnquiries } from "@/db/schema";
 import { systemDb, type UserContext } from "@/lib/db";
 import { redis } from "@/lib/redis";
 import { audit, clean, ServiceError, staffTx } from "./common";
 import { normalizePhone } from "./accounts";
+import { websiteSchoolId } from "./school";
 
 export type EnquiryInput = { studentName: string; classApplying: string; parentName: string; mobile: string; message?: string | null; website?: string };
 
@@ -22,10 +23,11 @@ export async function submitEnquiry(i: EnquiryInput, ip: string) {
   const mobile = normalizePhone(i.mobile, "mobile");
   if (!mobile) throw new ServiceError("invalid", "Please enter a 10-digit mobile number.");
   const message = clean(i.message)?.slice(0, 1000) ?? null;
-  const [school] = await systemDb.select({ id: schools.id }).from(schools).limit(1);
+  const schoolId = await websiteSchoolId(systemDb);
+  if (!schoolId) throw new ServiceError("invalid", "The school is not set up yet.");
   const [r] = await systemDb
     .insert(admissionEnquiries)
-    .values({ schoolId: school.id, studentName: studentName.slice(0, 100), parentName: parentName.slice(0, 100), classApplying: classApplying.slice(0, 40), mobile, message, ip })
+    .values({ schoolId, studentName: studentName.slice(0, 100), parentName: parentName.slice(0, 100), classApplying: classApplying.slice(0, 40), mobile, message, ip })
     .returning({ id: admissionEnquiries.id });
   return r.id;
 }

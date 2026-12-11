@@ -6,10 +6,11 @@ import { Worker } from "bullmq";
 import IORedis from "ioredis";
 import { systemDb } from "@/lib/db";
 import { env } from "@/lib/env";
+import { WORKER_HEARTBEAT_KEY } from "@/lib/health";
 import { NOTIFICATIONS_QUEUE, notificationsQueue, type NotificationJobs } from "@/lib/queue";
 import { notifyAttendanceSession } from "@/lib/notifications/attendance";
 import { mailOfficeHelpRequest } from "@/lib/notifications/office-mail";
-import { eventReminders, feePaidAlerts, feeReminderAlerts, materialAlerts, noticeAlerts, resultAlerts } from "@/lib/notifications/alerts";
+import { eventReminders, feePaidAlerts, feeReminderAlerts, materialAlerts, noticeAlerts, nudgeAlerts, resultAlerts } from "@/lib/notifications/alerts";
 import { runScheduledNotices } from "@/lib/services/notices";
 import { dueFeeReminders } from "@/lib/services/fees";
 import { runBackup } from "@/lib/backup";
@@ -51,6 +52,10 @@ const worker = new Worker(
         const d = job.data as NotificationJobs["alerts.fee_reminder"];
         return log(job.name, await feeReminderAlerts(systemDb, d.invoiceIds, d.stamp));
       }
+      case "alerts.nudge": {
+        const d = job.data as NotificationJobs["alerts.nudge"];
+        return log(job.name, await nudgeAlerts(systemDb, d.date, d.targets));
+      }
       case "cron.hourly":
         return log(job.name, { events: await eventReminders(systemDb), notices: await runScheduledNotices(systemDb) });
       case "cron.daily":
@@ -65,12 +70,25 @@ const worker = new Worker(
 worker.on("failed", (job, err) => console.error(`[worker] job ${job?.name} ${job?.id} failed:`, err.message));
 worker.on("ready", () => console.log("[worker] ready, waiting for jobs"));
 
+// Heartbeat for /api/health: "worker alive" if seen in the last 2 minutes.
+const beat = () => connection.set(WORKER_HEARTBEAT_KEY, new Date().toISOString(), "EX", 120).catch(() => {});
+const heartbeat = setInterval(beat, 30_000);
+
 // Repeatable jobs (BullMQ keeps one schedule per name, so restarts do not duplicate them).
-const q = notificationsQueue();
-await q.upsertJobScheduler("hourly", { pattern: "5 * * * *", tz: "Asia/Kolkata" }, { name: "cron.hourly", data: {} });
-await q.upsertJobScheduler("daily", { pattern: "30 2 * * *", tz: "Asia/Kolkata" }, { name: "cron.daily", data: {} });
+// No top-level await: tsx runs this file as CommonJS.
+async function start() {
+  const q = notificationsQueue();
+  await q.upsertJobScheduler("hourly", { pattern: "5 * * * *", tz: "Asia/Kolkata" }, { name: "cron.hourly", data: {} });
+  await q.upsertJobScheduler("daily", { pattern: "30 2 * * *", tz: "Asia/Kolkata" }, { name: "cron.daily", data: {} });
+  await beat();
+}
+start().catch((e) => {
+  console.error("[worker] could not start", e);
+  process.exit(1);
+});
 
 async function shutdown() {
+  clearInterval(heartbeat);
   await worker.close();
   await connection.quit();
   process.exit(0);

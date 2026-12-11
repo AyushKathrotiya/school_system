@@ -168,15 +168,16 @@ describe("exam → marks → results → publish", () => {
   });
 
   it("parents see results only after publishing, and only their own children", async () => {
-    expect(await myResults(rajesh)).toHaveLength(0);
-    const peek = await withUser(rajesh, (tx) => tx.select().from(examResults));
+    const ofExam = async () => (await myResults(rajesh)).filter((m) => m.examId === examId);
+    expect(await ofExam()).toHaveLength(0);
+    const peek = await withUser(rajesh, (tx) => tx.select().from(examResults).where(eq(examResults.examId, examId)));
     expect(peek).toHaveLength(0);
     expect(await code(publishExam(kavita, examId))).toBe("forbidden");
     await publishExam(admin, examId);
 
-    const mine = await myResults(rajesh);
+    const mine = await ofExam();
     expect(mine.map((m) => m.firstName)).toEqual(["Aarav"]); // Riya (3-A) has no Std 7 exam
-    const all = await withUser(rajesh, (tx) => tx.select({ id: examResults.studentId }).from(examResults));
+    const all = await withUser(rajesh, (tx) => tx.select({ id: examResults.studentId }).from(examResults).where(eq(examResults.examId, examId)));
     expect(all).toHaveLength(1);
 
     const sent = await resultAlerts(systemDb, examId, fakeSend);

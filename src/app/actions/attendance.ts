@@ -5,7 +5,7 @@ import { z } from "zod";
 import { requireUser } from "@/lib/auth/session";
 import { AttendanceError, saveAttendance } from "@/lib/attendance";
 import { enqueueAttendanceNotify } from "@/lib/queue";
-import { redis } from "@/lib/redis";
+import { publishAttendanceSaved } from "@/lib/live";
 import { getT } from "@/lib/i18n";
 
 const Input = z.object({
@@ -35,10 +35,10 @@ export async function saveAttendanceAction(raw: z.infer<typeof Input>): Promise<
   // attendance is still saved; the alert job can be re-queued from the office screen later.
   try {
     await enqueueAttendanceNotify(result.sessionId);
-    await redis.publish(`school:${user.schoolId}:attendance`, JSON.stringify({ classId: parsed.data.classId, sessionId: result.sessionId }));
   } catch (e) {
     console.error("enqueue attendance notify failed", e);
   }
+  await publishAttendanceSaved(result.sessionId); // never throws
 
   redirect(`/teacher/attendance/${parsed.data.classId}/saved?s=${result.sessionId}${result.created ? "" : "&u=1"}`);
 }

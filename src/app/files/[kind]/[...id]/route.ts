@@ -9,6 +9,9 @@
  *   /files/attendance/<studentId>        attendance report PDF (generated)
  *   /files/register/<classId>?month=YYYY-MM   monthly register (Excel, office)
  *   /files/fees-export/all               fee collection (Excel, office)
+ *   /files/daily/<classId|all>?date=YYYY-MM-DD&format=pdf|xlsx   daily attendance report (office)
+ *   /files/low-attendance/<classId|all>?below=75&from=&to=      students below X % (Excel, office)
+ *   /files/students-export/<classId|all>?left=1                 student & guardian data (Excel, office)
  */
 import { and, eq } from "drizzle-orm";
 import { eventPhotos, examResults, materials, notices } from "@/db/schema";
@@ -17,7 +20,15 @@ import { withUser, type UserContext } from "@/lib/db";
 import { getFile } from "@/lib/storage";
 import { receiptPdf } from "@/lib/services/fees";
 import { env } from "@/lib/env";
-import { feeCollectionXlsx, monthlyRegisterXlsx, studentAttendancePdf } from "@/lib/services/reports";
+import {
+  dailyAttendancePdf,
+  dailyAttendanceXlsx,
+  feeCollectionXlsx,
+  lowAttendanceXlsx,
+  monthlyRegisterXlsx,
+  studentAttendancePdf,
+  studentsExportXlsx,
+} from "@/lib/services/reports";
 import { ServiceError } from "@/lib/services/common";
 
 const UUID = /^[0-9a-f-]{36}$/;
@@ -77,6 +88,30 @@ async function handle(user: UserContext, kind: string, id: string[], url: URL): 
     case "fees-export": {
       if (!env.FEES_ENABLED) return new Response("Not found", { status: 404 });
       const r = await feeCollectionXlsx(user);
+      return send(r.data, XLSX, r.fileName, false);
+    }
+    case "daily": {
+      const classId = id[0] === "all" ? undefined : id[0];
+      const date = url.searchParams.get("date") ?? undefined;
+      if (url.searchParams.get("format") === "xlsx") {
+        const r = await dailyAttendanceXlsx(user, date, classId);
+        return send(r.data, XLSX, r.fileName, false);
+      }
+      const r = await dailyAttendancePdf(user, date, classId);
+      return send(r.pdf, "application/pdf", r.fileName);
+    }
+    case "low-attendance": {
+      const below = url.searchParams.get("below");
+      const r = await lowAttendanceXlsx(user, {
+        below: below ? Number(below) : undefined,
+        from: url.searchParams.get("from") ?? undefined,
+        to: url.searchParams.get("to") ?? undefined,
+        classId: id[0] === "all" ? undefined : id[0],
+      });
+      return send(r.data, XLSX, r.fileName, false);
+    }
+    case "students-export": {
+      const r = await studentsExportXlsx(user, { classId: id[0] === "all" ? undefined : id[0], includeLeft: url.searchParams.get("left") === "1" });
       return send(r.data, XLSX, r.fileName, false);
     }
   }

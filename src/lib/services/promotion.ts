@@ -100,7 +100,7 @@ export type PlanRow = {
   studentId: string;
   name: string;
   rollNo: number | null;
-  annual: { percentage: number; passed: boolean } | null;
+  annual: { percentage: number | null; passed: boolean | null } | null; // nulls: uploaded PDF result (no marks)
   outcome: EnrollmentOutcome;
   targetClassId: string | null;
   saved: boolean;
@@ -137,7 +137,7 @@ export async function getPromotionPlan(user: UserContext, classId: string) {
       if (r.outcome) {
         return { studentId: r.id, name: `${r.firstName} ${r.lastName}`, rollNo: r.rollNo, annual: result ? { percentage: result.percentage, passed: result.passed } : null, outcome: r.outcome, targetClassId: ne_?.classId ?? null, saved: true };
       }
-      const outcome: EnrollmentOutcome = result && !result.passed ? "detained" : up ? "promoted" : "passed_out";
+      const outcome: EnrollmentOutcome = result?.passed === false ? "detained" : up ? "promoted" : "passed_out";
       return {
         studentId: r.id,
         name: `${r.firstName} ${r.lastName}`,

@@ -33,23 +33,23 @@ When a feature is done, add the date: `- [x] ✅ ATT-03 … (done 2027-01-12)`.
 | 2. School setup & master data | 7 | 2 | 3 | 14 |
 | 3. Digital attendance (core) | 16 | 0 | 0 | 19 |
 | 4. Parent notifications | 10 | 0 | 1 | 16 |
-| 5. Notices & circulars | 0 | 9 | 1 | 12 |
+| 5. Notices & circulars | 0 | 12 | 0 | 12 |
 | 6. Events & photo albums | 0 | 9 | 1 | 12 |
 | 7. Online fee payment ⏸ on hold | 3 | 10 | 2 | 20 |
-| 8. Exam results (PDF) | 1 | 4 | 0 | 10 |
+| 8. Exam results (PDF) | 1 | 8 | 0 | 10 |
 | 9. Student profiles | 0 | 3 | 0 | 10 |
-| 10. Study materials & homework | 0 | 7 | 1 | 12 |
+| 10. Study materials & homework | 0 | 8 | 0 | 12 |
 | 11. Parent app | 3 | 0 | 0 | 12 |
 | 12. Teacher app | 2 | 0 | 1 | 8 |
-| 13. Office / principal dashboard | 1 | 5 | 1 | 11 |
-| 14. Reports & exports | 0 | 4 | 0 | 9 |
+| 13. Office / principal dashboard | 1 | 8 | 0 | 11 |
+| 14. Reports & exports | 0 | 8 | 0 | 9 |
 | 15. Multi-language (EN / हिंदी / ગુજરાતી) | 4 | 0 | 1 | 8 |
-| 16. Security, privacy & compliance | 5 | 3 | 1 | 13 |
+| 16. Security, privacy & compliance | 5 | 4 | 1 | 13 |
 | 17. Official school website | 0 | 1 | 0 | 22 |
 | 18. Website admin & SEO | 0 | 0 | 0 | 12 |
 | 19. PWA, performance & quality | 4 | 0 | 0 | 11 |
-| 20. Operations, launch & handover | 2 | 0 | 0 | 14 |
-| **Total** | **82** | **57** | **17** | **277** |
+| 20. Operations, launch & handover | 2 | 1 | 0 | 14 |
+| **Total** | **82** | **74** | **14** | **277** |
 
 ---
 
@@ -155,9 +155,9 @@ When a feature is done, add the date: `- [x] ✅ ATT-03 … (done 2027-01-12)`.
 - [ ] 🟡 NOT-07 **MUST** Parent notices list with category tags, dates, filter by category _(backend + tests done; screen pending)_
 - [ ] 🟡 NOT-08 **MUST** Teachers send class notices (to their classes only) _(backend + tests done; screen pending)_
 - [ ] 🟡 NOT-09 **MUST** "Show on website" toggle (entered once, appears on website) _(backend + tests done; screen pending)_
-- [ ] 🔨 NOT-10 **MUST** Edit / unpublish / delete notice _(publish and delete done; edit pending)_
-- [ ] NOT-11 **SHOULD** Pin important notices to top; expiry date
-- [ ] NOT-12 **SHOULD** Read count (how many parents opened it)
+- [ ] 🟡 NOT-10 **MUST** Edit / unpublish / delete notice _(backend + tests done; screen pending)_
+- [ ] 🟡 NOT-11 **SHOULD** Pin important notices to top; expiry date _(backend + tests done; screen pending)_
+- [ ] 🟡 NOT-12 **SHOULD** Read count (how many parents opened it) _(backend + tests done; screen pending)_
 
 ## 6. Events & photo albums [R4]
 - [ ] 🟡 EVT-01 **[R4]** Create event: title, date/time, venue, description, cover photo _(backend + tests done; screen pending)_
@@ -197,15 +197,15 @@ When a feature is done, add the date: `- [x] ✅ ATT-03 … (done 2027-01-12)`.
 - [ ] FEE-19 **SHOULD** Partial payments
 
 ## 8. Exam results (PDF) [R6]
-- [ ] RES-01 **[R6]** Bulk upload result PDFs; auto-match by file name (e.g. `7B_12.pdf` or admission no.)
-- [ ] RES-02 **[R6]** Review screen: matched / unmatched files, fix manually
+- [ ] 🟡 RES-01 **[R6]** Bulk upload result PDFs; auto-match by file name (e.g. `7B_12.pdf` or admission no.) _(backend + tests done: matches `7B_12.pdf`, `7-B-12.pdf`, `Std 7 B 12.pdf` or the admission number; screen pending)_
+- [ ] 🟡 RES-02 **[R6]** Review screen: matched / unmatched files, fix manually _(backend + tests done; screen pending)_
 - [ ] 🟡 RES-03 **[R6]** Publish per exam/class; parents notified on publish _(backend + tests done; screen pending)_
 - [ ] 🟡 RES-04 **[R6]** Parent sees only their own child's results (RLS) _(backend + tests done; screen pending)_
 - [ ] 🟡 RES-05 **[R6]** Download via short-lived presigned URL (private storage) _(authorised `/files` route, D-020)_
 - [ ] RES-06 **MUST** In-app PDF viewer
 - [ ] 🟡 RES-07 **MUST** Results history across exams and years _(backend + tests done; screen pending)_
-- [ ] RES-08 **MUST** Unpublish / replace a wrong PDF
-- [ ] RES-09 **SHOULD** Withhold result for a specific student (e.g. pending fees, school's choice)
+- [ ] 🟡 RES-08 **MUST** Unpublish / replace a wrong PDF _(backend + tests done; screen pending)_
+- [ ] 🟡 RES-09 **SHOULD** Withhold result for a specific student (e.g. pending fees, school's choice) _(backend + tests done; screen pending)_
 - [x] ✅ RES-10 **MUST** Generate result PDFs from entered marks _(report cards generated from marks; D-018)_ (done 2026-12-10)
 
 ## 9. Student profiles
@@ -229,7 +229,7 @@ When a feature is done, add the date: `- [x] ✅ ATT-03 … (done 2027-01-12)`.
 - [ ] 🟡 MAT-06 **MUST** Parent view: "Due this week" homework, "New from teachers" _(backend + tests done; screen pending)_
 - [ ] MAT-07 **MUST** In-app PDF viewer with Download / Share
 - [ ] MAT-08 **MUST** YouTube video opens embedded
-- [ ] 🔨 MAT-09 **MUST** Edit / delete own uploads _(delete done; edit pending)_
+- [ ] 🟡 MAT-09 **MUST** Edit / delete own uploads _(backend + tests done; screen pending)_
 - [ ] 🟡 MAT-10 **MUST** File type and size limits; virus-safe handling (no executable files) _(backend + tests done; screen pending)_
 - [ ] MAT-11 **SHOULD** Search materials
 - [ ] MAT-12 **LATER** Homework submission by students
@@ -265,21 +265,21 @@ When a feature is done, add the date: `- [x] ✅ ATT-03 … (done 2027-01-12)`.
 - [ ] 🟡 DSH-04 **MUST** House-wise attendance bars _(backend + tests done; screen pending)_
 - [ ] 🟡 DSH-05 **MUST** **Chronic absence alert**: absent 3+ days this month _(backend + tests done; screen pending)_
 - [ ] 🟡 DSH-06 **MUST** Global search: student, class, teacher _(backend + tests done; screen pending)_
-- [ ] DSH-07 **MUST** Live updates as classes are marked (SSE + Redis pub/sub)
+- [ ] 🟡 DSH-07 **MUST** Live updates as classes are marked (SSE + Redis pub/sub) _(SSE `/api/live/attendance` + Redis pub/sub, checked live in a browser; dashboard screen not listening yet)_
 - [ ] 🟡 DSH-08 **MUST** Fee collection summary card _(backend + tests done; screen pending)_
 - [ ] DSH-09 **MUST** Principal role: whole-school read access + photo approvals
-- [ ] 🔨 DSH-10 **SHOULD** Classes not marked by X am: list + nudge teacher button _("not marked yet" list on the office Attendance page; nudge button pending)_
-- [ ] DSH-11 **SHOULD** Teacher staff attendance (mark teachers present)
+- [ ] 🟡 DSH-10 **SHOULD** Classes not marked by X am: list + nudge teacher button _("not marked yet" list + nudge backend, once per class per day; button pending)_
+- [ ] 🟡 DSH-11 **SHOULD** Teacher staff attendance (mark teachers present) _(backend + tests done; screen pending)_
 
 ## 14. Reports & exports
-- [ ] REP-01 **MUST** Daily attendance report (school / class), PDF + Excel
+- [ ] 🟡 REP-01 **MUST** Daily attendance report (school / class), PDF + Excel _(PDF + Excel, `/files/daily/<class|all>`, checked in the running app; screen pending)_
 - [ ] 🟡 REP-02 **MUST** Monthly attendance register per class (looks like the paper register) _(backend + tests done; screen pending)_
 - [ ] 🟡 REP-03 **MUST** Student attendance report (date range) _(backend + tests done; screen pending)_
-- [ ] REP-04 **MUST** Low-attendance list (below X %)
+- [ ] 🟡 REP-04 **MUST** Low-attendance list (below X %) _(Excel `/files/low-attendance/...`; screen pending)_
 - [ ] 🟡 REP-05 **MUST** Fee collection & dues report _(backend + tests done; screen pending)_
-- [ ] REP-06 **MUST** Notices sent / notification delivery report
+- [ ] 🟡 REP-06 **MUST** Notices sent / notification delivery report _(backend + tests done; screen pending)_
 - [ ] REP-07 **MUST** Heavy reports generated in the background (worker) with download link
-- [ ] REP-08 **SHOULD** Student & guardian data export (Excel)
+- [ ] 🟡 REP-08 **SHOULD** Student & guardian data export (Excel) _(Excel `/files/students-export/...`, every export audited; screen pending)_
 - [ ] 🟡 REP-09 **SHOULD** Admission enquiries report _(backend + tests done; screen pending)_
 
 ## 15. Multi-language (EN / हिंदी / ગુજરાતી)
@@ -296,7 +296,7 @@ When a feature is done, add the date: `- [x] ✅ ATT-03 … (done 2027-01-12)`.
 - [x] ✅ SEC-01 **MUST** RLS: parent can read only their own children's data (tested) (done 2026-12-10)
 - [x] ✅ SEC-02 **MUST** RLS: teacher limited to assigned classes (tested) (done 2026-12-10)
 - [x] ✅ SEC-03 **MUST** Server-side authorisation checks in addition to RLS (done 2026-12-10)
-- [ ] SEC-04 **MUST** HTTPS everywhere, secure headers (CSP, HSTS)
+- [ ] 🟡 SEC-04 **MUST** HTTPS everywhere, secure headers (CSP, HSTS) _(CSP, HSTS, nosniff, frame and referrer headers on every response, checked live; HTTPS comes from Caddy at deployment)_
 - [x] ✅ SEC-05 **MUST** Input validation (Zod) on every server action / API (done 2026-12-10)
 - [x] ✅ SEC-06 **MUST** Private files only through short-lived presigned URLs _(served only through `/files/…` with an RLS check on every request instead of presigned URLs, D-020; checked live)_ (done 2026-12-10)
 - [ ] 🔨 SEC-07 **MUST** Audit log: attendance edits, fee changes, user/role changes, data exports _(attendance, accounts, students, classes, imports, settings, exams, fees, notices done)_
@@ -363,7 +363,7 @@ When a feature is done, add the date: `- [x] ✅ ATT-03 … (done 2027-01-12)`.
 - [x] ✅ OPS-02 **MUST** Automatic nightly Postgres backups to object storage (30 daily + 12 monthly) _(encrypted, 30 daily + 12 monthly; D-024)_ (done 2026-12-10)
 - [x] ✅ OPS-03 **MUST** Backup restore tested and documented _(`scripts/restore-backup.ts`, `docs/OPERATIONS.md`; restore tested)_ (done 2026-12-10)
 - [ ] OPS-04 **MUST** Error monitoring (e.g. Sentry free tier) + uptime monitoring
-- [ ] OPS-05 **MUST** Health check endpoint; worker/queue health in admin
+- [ ] 🟡 OPS-05 **MUST** Health check endpoint; worker/queue health in admin _(`/api/health` with worker heartbeat and queue counts, checked live; admin view pending)_
 - [ ] OPS-06 **MUST** Deployment script / CI deploy with zero-downtime migrations
 - [ ] OPS-07 **MUST** Staging environment for demos and approvals
 - [ ] OPS-08 **MUST** Real school data imported and verified with office
@@ -403,6 +403,15 @@ checkout and webhooks, receipts and reminders (R5, D-022); dashboard KPIs, house
 search, student attendance + PDF, monthly register and fee Excel exports; admission enquiries; DPDP consent,
 export and deletion requests (D-023); file storage (D-020) and nightly encrypted backups with a tested restore (D-024).
 Most of these are 🟡: the backend is tested (91 tests), and they are ticked once their screens are built and checked.
+
+## Milestone 4 (2026-12-11): remaining backend, payments on hold
+Uploaded result PDFs with auto-matching, review and replace; withheld results (D-027). Notice edit, unpublish,
+pin, expiry and read receipts, and the notices-sent report. Material edit. Staff attendance and "teachers present".
+Nudges for unmarked classes. Live dashboard events (SSE + Redis). Security headers and `/api/health` with a worker
+heartbeat. Daily attendance report (PDF + Excel), low-attendance list, student & guardian export. Fees are on hold
+(D-025). The tests now use their own Redis database, so rate limits from one run no longer fail the next.
+The worker had stopped starting after the scheduled jobs were added (top-level await); fixed and checked live.
+110 tests pass.
 
 ## Approval log
 | Date | Feature IDs | Approved by | Notes |

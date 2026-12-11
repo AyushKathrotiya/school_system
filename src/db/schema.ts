@@ -55,6 +55,7 @@ export const invoiceStatusEnum = pgEnum("invoice_status", ["pending", "paid", "c
 export const paymentStatusEnum = pgEnum("payment_status", ["created", "captured", "failed"]);
 export const enquiryStatusEnum = pgEnum("enquiry_status", ["new", "contacted", "closed"]);
 export const dataRequestKindEnum = pgEnum("data_request_kind", ["export", "delete"]);
+export const staffAttendanceStatusEnum = pgEnum("staff_attendance_status", ["present", "absent", "half_day", "leave"]);
 
 export type Role = (typeof roleEnum.enumValues)[number];
 export type Language = (typeof languageEnum.enumValues)[number];
@@ -297,6 +298,27 @@ export const attendanceSessions = pgTable(
   (t) => [uniqueIndex("attendance_sessions_unique").on(t.classId, t.date, t.period)],
 );
 
+/** Teacher/staff attendance, marked by the office (DSH-11). One row per person per day. */
+export const staffAttendance = pgTable(
+  "staff_attendance",
+  {
+    schoolId: uuid("school_id")
+      .notNull()
+      .references(() => schools.id),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    date: date("date").notNull(),
+    status: staffAttendanceStatusEnum("status").notNull(),
+    note: text("note"),
+    markedBy: uuid("marked_by")
+      .notNull()
+      .references(() => users.id),
+    markedAt: timestamp("marked_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.date] }), index("staff_attendance_school_date").on(t.schoolId, t.date)],
+);
+
 export const attendanceRecords = pgTable(
   "attendance_records",
   {
@@ -461,6 +483,7 @@ export const studentEnrollments = pgTable(
 
 // ---------- Exams, marks and results (D-018) ----------
 export type ExamStatus = (typeof examStatusEnum.enumValues)[number];
+export type StaffAttendanceStatus = (typeof staffAttendanceStatusEnum.enumValues)[number];
 export type MarkStatus = (typeof markStatusEnum.enumValues)[number];
 /** An exam for one standard (all divisions) in one year, e.g. "First Term" for Std 7. */
 export const exams = pgTable(
@@ -477,6 +500,8 @@ export const exams = pgTable(
     name: text("name").notNull(),
     /** the year-end exam: its result pre-fills promotion */
     isAnnual: boolean("is_annual").notNull().default(false),
+    /** marks = computed from entered marks; upload = the school uploads one PDF per student (D-027) */
+    source: text("source", { enum: ["marks", "upload"] }).notNull().default("marks"),
     status: examStatusEnum("status").notNull().default("draft"),
     publishedAt: timestamp("published_at", { withTimezone: true }),
     createdBy: uuid("created_by").references(() => users.id),
@@ -530,11 +555,14 @@ export const examResults = pgTable(
     classId: uuid("class_id")
       .notNull()
       .references(() => classes.id),
-    total: numeric("total", { precision: 7, scale: 1, mode: "number" }).notNull(),
-    maxTotal: integer("max_total").notNull(),
-    percentage: numeric("percentage", { precision: 5, scale: 2, mode: "number" }).notNull(),
-    grade: text("grade").notNull(),
-    passed: boolean("passed").notNull(),
+    // Null for uploaded results (only the PDF is known).
+    total: numeric("total", { precision: 7, scale: 1, mode: "number" }),
+    maxTotal: integer("max_total"),
+    percentage: numeric("percentage", { precision: 5, scale: 2, mode: "number" }),
+    grade: text("grade"),
+    passed: boolean("passed"),
+    /** hidden from parents (school's choice, e.g. pending dues) */
+    withheld: boolean("withheld").notNull().default(false),
     /** rank within the division (ties share a rank); null if not passed */
     rank: smallint("rank"),
     /** storage key of the generated report card PDF */
@@ -565,6 +593,9 @@ export const notices = pgTable(
     /** empty = whole school */
     targetClassIds: uuid("target_class_ids").array().notNull().default(sql`'{}'::uuid[]`),
     showOnWebsite: boolean("show_on_website").notNull().default(false),
+    pinned: boolean("pinned").notNull().default(false),
+    /** hidden from lists after this time (still kept) */
+    expiresAt: timestamp("expires_at", { withTimezone: true }),
     /** null = draft; a future time = scheduled */
     publishAt: timestamp("publish_at", { withTimezone: true }),
     notifiedAt: timestamp("notified_at", { withTimezone: true }),
@@ -574,6 +605,21 @@ export const notices = pgTable(
     createdAt: createdAt(),
   },
   (t) => [index("notices_school_publish").on(t.schoolId, t.publishAt)],
+);
+
+/** Who opened a notice (read count, NOT-12). */
+export const noticeReads = pgTable(
+  "notice_reads",
+  {
+    noticeId: uuid("notice_id")
+      .notNull()
+      .references(() => notices.id, { onDelete: "cascade" }),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    readAt: timestamp("read_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.noticeId, t.userId] })],
 );
 
 // ---------- Events & photos (R4) ----------

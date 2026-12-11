@@ -105,6 +105,7 @@ const TRANSITIONS: Record<ExamStatus, ExamStatus[]> = {
 export async function setExamStatus(user: UserContext, examId: string, status: ExamStatus) {
   return staffTx(user, async (tx) => {
     const exam = await loadExam(tx, examId);
+    if (exam.source === "upload" && status === "open") throw new ServiceError("invalid", "This exam's results are uploaded as PDFs; there are no marks to enter.");
     if (!TRANSITIONS[exam.status].includes(status)) throw new ServiceError("invalid", `An exam that is ${exam.status} cannot be set to ${status}.`);
     if (status === "open" && exam.status === "locked") await tx.delete(examResults).where(eq(examResults.examId, examId)); // results are stale once marks can change
     await tx.update(exams).set({ status, publishedAt: status === "locked" ? null : exam.publishedAt }).where(eq(exams.id, examId));
@@ -130,7 +131,7 @@ export async function listExams(user: UserContext, filter: { yearId?: string } =
   return withUser(user, async (tx) => {
     const yearId = filter.yearId ?? (await currentYear(tx, user.schoolId)).id;
     const rows = await tx
-      .select({ id: exams.id, grade: exams.grade, name: exams.name, isAnnual: exams.isAnnual, status: exams.status, publishedAt: exams.publishedAt, createdAt: exams.createdAt })
+      .select({ id: exams.id, grade: exams.grade, name: exams.name, isAnnual: exams.isAnnual, source: exams.source, status: exams.status, publishedAt: exams.publishedAt, createdAt: exams.createdAt })
       .from(exams)
       .where(eq(exams.academicYearId, yearId))
       .orderBy(asc(exams.createdAt));
@@ -275,6 +276,7 @@ export async function marksProgress(user: UserContext, examId: string) {
 export async function computeResults(user: UserContext, examId: string) {
   const prepared = await staffTx(user, async (tx) => {
     const exam = await loadExam(tx, examId);
+    if (exam.source === "upload") throw new ServiceError("invalid", "This exam's results are uploaded as PDFs, not computed from marks.");
     if (exam.status !== "locked") throw new ServiceError("invalid", "Lock the exam (stop marks entry) before computing results.");
     const [school] = await tx.select().from(schools).where(eq(schools.id, user.schoolId));
     const [year] = await tx.select().from(academicYears).where(eq(academicYears.id, exam.academicYearId));
@@ -367,9 +369,10 @@ export async function computeResults(user: UserContext, examId: string) {
 export async function publishExam(user: UserContext, examId: string) {
   return staffTx(user, async (tx) => {
     const exam = await loadExam(tx, examId);
-    if (exam.status !== "locked") throw new ServiceError("invalid", "Lock the exam and compute results before publishing.");
+    const ready = exam.source === "upload" ? exam.status === "draft" || exam.status === "locked" : exam.status === "locked";
+    if (!ready) throw new ServiceError("invalid", exam.source === "upload" ? "This exam is already published." : "Lock the exam and compute results before publishing.");
     const [n] = await tx.select({ n: count() }).from(examResults).where(eq(examResults.examId, examId));
-    if (!n.n) throw new ServiceError("invalid", "Compute the results before publishing.");
+    if (!n.n) throw new ServiceError("invalid", exam.source === "upload" ? "Upload the result PDFs before publishing." : "Compute the results before publishing.");
     await tx.update(exams).set({ status: "published", publishedAt: new Date() }).where(eq(exams.id, examId));
     await audit(tx, user, "exam.publish", "exam", examId, { students: n.n });
     return n.n;
@@ -394,6 +397,7 @@ export async function listResults(user: UserContext, examId: string, classId?: s
         resultGrade: examResults.grade,
         passed: examResults.passed,
         rank: examResults.rank,
+        withheld: examResults.withheld,
         hasFile: sql<boolean>`${examResults.fileKey} is not null`,
       })
       .from(examResults)
@@ -420,6 +424,9 @@ export async function myResults(user: UserContext) {
         grade: examResults.grade,
         passed: examResults.passed,
         rank: examResults.rank,
+        /** "upload": a ready-made PDF, no marks or grade */
+        source: exams.source,
+        hasFile: sql<boolean>`${examResults.fileKey} is not null`,
       })
       .from(examResults)
       .innerJoin(exams, eq(exams.id, examResults.examId))
@@ -438,7 +445,7 @@ export async function myMarkSheets(user: UserContext) {
       .from(exams)
       .innerJoin(examSubjects, eq(examSubjects.examId, exams.id))
       .innerJoin(subjects, eq(subjects.id, examSubjects.subjectId))
-      .where(and(eq(exams.academicYearId, year.id), eq(exams.status, "open")))
+      .where(and(eq(exams.academicYearId, year.id), eq(exams.status, "open"), eq(exams.source, "marks")))
       .orderBy(asc(exams.createdAt), asc(examSubjects.sortOrder));
     if (!open.length) return [];
     const myClasses = await tx.select().from(classes).where(and(eq(classes.academicYearId, year.id), inArray(classes.grade, [...new Set(open.map((o) => o.grade))])));
@@ -456,5 +463,24 @@ export async function myMarkSheets(user: UserContext) {
       }
     }
     return out;
+  });
+}
+
+/**
+ * Withhold or release one student's result (RES-09). A withheld result stays hidden from parents
+ * (RLS) even when the exam is published. Returns true when a published result became visible again,
+ * so the caller can queue the parent alert.
+ */
+export async function setResultWithheld(user: UserContext, examId: string, studentId: string, withheld: boolean) {
+  return staffTx(user, async (tx) => {
+    const exam = await loadExam(tx, examId);
+    const r = await tx
+      .update(examResults)
+      .set({ withheld })
+      .where(and(eq(examResults.examId, examId), eq(examResults.studentId, studentId)))
+      .returning({ studentId: examResults.studentId });
+    if (!r.length) throw new ServiceError("not_found", "No result for this student in this exam.");
+    await audit(tx, user, withheld ? "result.withhold" : "result.release", "exam", examId, { studentId });
+    return !withheld && exam.status === "published";
   });
 }

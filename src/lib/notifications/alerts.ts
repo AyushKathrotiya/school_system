@@ -4,6 +4,7 @@
  */
 import { and, eq, inArray, isNull, sql } from "drizzle-orm";
 import {
+  attendanceSessions,
   classes,
   events,
   examResults,
@@ -37,7 +38,7 @@ async function guardiansOf(db: DB, studentIds: string[], pref?: "notifyHomework"
 export async function resultAlerts(db: DB, examId: string, send?: PushSender) {
   const [exam] = await db.select().from(exams).where(eq(exams.id, examId));
   if (!exam || exam.status !== "published") return { created: 0, pushed: 0 };
-  const ids = (await db.select({ id: examResults.studentId }).from(examResults).where(eq(examResults.examId, examId))).map((r) => r.id);
+  const ids = (await db.select({ id: examResults.studentId }).from(examResults).where(and(eq(examResults.examId, examId), eq(examResults.withheld, false)))).map((r) => r.id);
   const alerts: Alert[] = (await guardiansOf(db, ids)).map((g) => {
     const t = getT(g.locale, "push");
     return {
@@ -186,5 +187,35 @@ export async function feePaidAlerts(db: DB, invoiceId: string, send?: PushSender
       dedupeKey: `feepaid:${i.id}:${g.userId}`,
     };
   });
+  return deliverAlerts(db, alerts, send);
+}
+
+/** Remind teachers that a class is still unmarked (DSH-10). Skips classes marked in the meantime. */
+export async function nudgeAlerts(db: DB, date: string, targets: { classId: string; className: string; teacherIds: string[] }[], send?: PushSender) {
+  if (!targets.length) return { created: 0, pushed: 0 };
+  const marked = new Set(
+    (await db.select({ classId: attendanceSessions.classId }).from(attendanceSessions).where(and(eq(attendanceSessions.date, date), inArray(attendanceSessions.classId, targets.map((t) => t.classId))))).map((r) => r.classId),
+  );
+  const open = targets.filter((t) => !marked.has(t.classId) && t.teacherIds.length);
+  const teachers = open.length
+    ? await db.select({ id: users.id, locale: users.preferredLanguage, schoolId: users.schoolId }).from(users).where(and(inArray(users.id, open.flatMap((t) => t.teacherIds)), eq(users.isActive, true)))
+    : [];
+  const byId = new Map(teachers.map((t) => [t.id, t]));
+  const alerts: Alert[] = [];
+  for (const t of open)
+    for (const id of t.teacherIds) {
+      const u = byId.get(id);
+      if (!u) continue;
+      const tr = getT(u.locale, "push");
+      alerts.push({
+        schoolId: u.schoolId,
+        userId: u.id,
+        type: "nudge",
+        title: tr("nudgeTitle"),
+        body: tr("nudgeBody", { className: t.className }),
+        url: `/teacher/attendance/${t.classId}`,
+        dedupeKey: `nudge:${t.classId}:${date}:${u.id}`,
+      });
+    }
   return deliverAlerts(db, alerts, send);
 }

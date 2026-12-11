@@ -19,7 +19,7 @@ import * as school from "@/lib/services/school";
 import * as importer from "@/lib/services/importer";
 import * as att from "@/lib/services/attendance-office";
 import { enqueueAttendanceNotify } from "@/lib/queue";
-import { redis } from "@/lib/redis";
+import { publishAttendanceSaved } from "@/lib/live";
 import type { AbsenceReason, AttendanceStatus, Language, Role } from "@/db/schema";
 
 export type ActionState =
@@ -286,7 +286,7 @@ export async function saveOfficeAttendanceAction(classId: string, date: string, 
         told = " (Could not queue parent alerts right now.)";
       }
     }
-    await redis.publish(`school:${me.schoolId}:attendance`, JSON.stringify({ classId, sessionId: res.sessionId })).catch(() => {});
+    await publishAttendanceSaved(res.sessionId); // live dashboards; never throws
     return `${res.created ? "Attendance saved" : "Attendance updated"}: ${res.changed} student(s) changed.${told}`;
   });
 }

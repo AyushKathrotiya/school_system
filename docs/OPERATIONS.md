@@ -17,7 +17,35 @@ below work the same on a VPS with Docker Compose or on managed services.
 | When | Job | What it does |
 | --- | --- | --- |
 | Every hour at :05 | `cron.hourly` | Publishes scheduled notices and alerts parents; event reminders (events in the next 26 hours, once). |
-| Daily 02:30 | `cron.daily` | Fee reminders (3 days before the due date, then weekly while overdue); database backup. |
+| Daily 02:30 | `cron.daily` | Database backup. Fee reminders are skipped while fees are on hold (`FEES_ENABLED=false`, D-025). |
+
+## Health check and monitoring
+
+`GET /api/health` (no login, no personal data) answers **200** when the database and Redis respond and **503**
+otherwise, with a JSON body:
+
+```json
+{"ok":true,"db":true,"redis":true,"worker":{"alive":true,"lastSeen":"…"},"queue":{"waiting":0,"failed":0,"delayed":2}}
+```
+
+- `worker.alive` is false when the worker has not written its heartbeat (every 30 s, kept 2 min) — restart it.
+  The site keeps working without the worker; parent alerts wait in the queue until it is back.
+- `queue.failed` growing means alerts are failing (check the worker log).
+- Point an uptime monitor (e.g. UptimeRobot's free plan) at it and alert on non-200.
+
+## Live dashboard
+
+When attendance is saved, the web process publishes a small event (`{type, classId, date}`) on the Redis
+channel `school:<schoolId>:attendance`. Office and principal browsers listen on `GET /api/live/attendance`
+(Server-Sent Events, keep-alive every 25 s). Behind a proxy, turn off response buffering for that path
+(Caddy streams by default; nginx needs `proxy_buffering off`).
+
+## Security headers
+
+Set for every response in `next.config.ts` (`src/lib/security-headers.ts`): Content-Security-Policy (only
+this site, plus YouTube, Google Maps and Razorpay where needed), `X-Frame-Options: DENY`, `nosniff`,
+Referrer-Policy, Permissions-Policy, and HSTS (production only, so serve the site over HTTPS before
+going live).
 
 ## Configuration (`.env`)
 

@@ -70,6 +70,56 @@ export async function createMaterial(user: UserContext, i: MaterialInput) {
   });
 }
 
+/**
+ * Edit a material (MAT-09). Class and subject stay as they are (delete and share again to move it).
+ * A new file replaces the old one; teachers can edit only their own uploads (RLS).
+ */
+export async function updateMaterial(
+  user: UserContext,
+  id: string,
+  i: { chapter?: string | null; title: string; description?: string | null; videoUrl?: string | null; dueDate?: string | null; file?: Upload | null },
+) {
+  if (!isStaff(user.role) && user.role !== "teacher") throw new ServiceError("forbidden", "Only teachers and the office can edit materials.");
+  if (!clean(i.title)) throw new ServiceError("invalid", "Title is required.");
+  if (i.dueDate && !/^\d{4}-\d{2}-\d{2}$/.test(i.dueDate)) throw new ServiceError("invalid", "Due date is not valid.");
+  if (i.file) {
+    if (i.file.data.length > 15 * MB) throw new ServiceError("invalid", "The file must be under 15 MB.");
+    if (!sniff(i.file.data)) throw new ServiceError("invalid", "Attach a PDF, photo, Word or PowerPoint file.");
+  }
+  const oldKey = await mapPgErrors(() =>
+    withUser(user, async (tx) => {
+      const [cur] = await tx.select().from(materials).where(eq(materials.id, id));
+      if (!cur) throw new ServiceError("not_found", "Material not found.");
+      const video = clean(i.videoUrl);
+      if (cur.type === "video" && (!video || !YT.test(video))) throw new ServiceError("invalid", "Paste a YouTube link (https://youtube.com/… or https://youtu.be/…).");
+      let fileKey = cur.fileKey;
+      let fileName = cur.fileName;
+      if (i.file) {
+        fileName = cleanFileName(i.file.name);
+        fileKey = `materials/${id}/${Date.now()}-${fileName}`;
+        await putFile(fileKey, i.file.data);
+      }
+      const r = await tx
+        .update(materials)
+        .set({
+          chapter: clean(i.chapter),
+          title: clean(i.title)!,
+          description: clean(i.description),
+          videoUrl: cur.type === "video" ? video : null,
+          dueDate: cur.type === "homework" || cur.type === "test" ? (i.dueDate ?? null) : null,
+          fileKey,
+          fileName,
+        })
+        .where(eq(materials.id, id))
+        .returning({ id: materials.id });
+      if (!r.length) throw new ServiceError("not_found", "Material not found (teachers can edit only their own).");
+      await audit(tx, user, "material.update", "material", id, { file: i.file ? "replaced" : "kept" });
+      return fileKey !== cur.fileKey ? cur.fileKey : null;
+    }),
+  );
+  if (oldKey) await deleteFile(oldKey);
+}
+
 export async function deleteMaterial(user: UserContext, id: string) {
   const key = await mapPgErrors(() =>
     withUser(user, async (tx) => {

@@ -13,6 +13,8 @@ export type NotificationJobs = {
   "alerts.material": { materialId: string };
   "alerts.fee_paid": { invoiceId: string };
   "alerts.fee_reminder": { invoiceIds: string[]; stamp: string };
+  /** remind teachers to mark attendance for these classes today (at most once per class per day) */
+  "alerts.nudge": { date: string; targets: { classId: string; className: string; teacherIds: string[] }[] };
   /** repeatable: event reminders, scheduled notices */
   "cron.hourly": Record<string, never>;
   /** repeatable: overdue fee reminders (weekly per invoice), database backup */

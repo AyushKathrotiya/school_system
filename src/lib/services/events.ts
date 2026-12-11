@@ -6,10 +6,11 @@
  */
 import { and, asc, count, desc, eq, gt, inArray, lte, sql } from "drizzle-orm";
 import sharp from "sharp";
-import { eventPhotos, events, schools } from "@/db/schema";
+import { eventPhotos, events } from "@/db/schema";
 import { withUser, type DB, type UserContext } from "@/lib/db";
 import { deleteFile, MB, putFile, sniff, type Upload } from "@/lib/storage";
 import { audit, clean, isStaff, mapPgErrors, ServiceError, staffTx } from "./common";
+import { websiteSchoolId } from "./school";
 
 export type EventInput = { title: string; description?: string | null; venue?: string | null; startsAt: Date; endsAt?: Date | null; showOnWebsite?: boolean };
 
@@ -161,9 +162,9 @@ export async function deletePhoto(user: UserContext, photoId: string) {
 
 /** Public website gallery: events marked for the website with their approved photos only. */
 export async function publicGallery(db: DB) {
-  const [school] = await db.select({ id: schools.id }).from(schools).limit(1);
-  if (!school) return [];
-  const list = await db.select().from(events).where(and(eq(events.schoolId, school.id), eq(events.showOnWebsite, true))).orderBy(desc(events.startsAt));
+  const schoolId = await websiteSchoolId(db);
+  if (!schoolId) return [];
+  const list = await db.select().from(events).where(and(eq(events.schoolId, schoolId), eq(events.showOnWebsite, true))).orderBy(desc(events.startsAt));
   if (!list.length) return [];
   const photos = await db
     .select({ id: eventPhotos.id, eventId: eventPhotos.eventId, width: eventPhotos.width, height: eventPhotos.height })

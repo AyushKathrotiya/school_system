@@ -209,7 +209,9 @@
       "video": "video",
       "homework": "homework",
       "test": "test"
-    }
+    },
+    "nudgeTitle": "⏰ Attendance not marked yet",
+    "nudgeBody": "Please mark attendance for Class {className} today."
   },
   "setup": {
     "title": "Set up your account",

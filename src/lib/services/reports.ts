@@ -11,6 +11,8 @@ import {
   classes,
   houses,
   schools,
+  staffAttendance,
+  studentGuardians,
   students,
   users,
 } from "@/db/schema";
@@ -18,7 +20,8 @@ import { withUser, type UserContext } from "@/lib/db";
 import { todayIST } from "@/lib/dates";
 import { inCurrentYear } from "@/lib/year";
 import { renderAttendanceReport } from "@/lib/pdf/attendance-report";
-import { assertStaff, ServiceError, staffTx } from "./common";
+import { renderDailyReport } from "@/lib/pdf/daily-report";
+import { assertStaff, audit, ServiceError, staffTx } from "./common";
 import { className } from "./classes";
 import { currentYear } from "./school";
 
@@ -79,6 +82,14 @@ export async function dashboard(user: UserContext, date = todayIST()) {
       .having(sql`count(*) >= 3`)
       .orderBy(desc(sql`count(*)`));
 
+    // Staff present today (DSH-11): marked by the office in staff attendance.
+    const staffRows = await tx
+      .select({ role: users.role, status: staffAttendance.status })
+      .from(users)
+      .leftJoin(staffAttendance, and(eq(staffAttendance.userId, users.id), eq(staffAttendance.date, date)))
+      .where(and(eq(users.schoolId, user.schoolId), eq(users.isActive, true), sql`${users.role} in ('teacher', 'admin', 'principal')`));
+    const teachers = staffRows.filter((r) => r.role === "teacher");
+
     return {
       date,
       kpis: {
@@ -89,6 +100,9 @@ export async function dashboard(user: UserContext, date = todayIST()) {
         classesMarked: marked.length,
         classes: perClass.length,
         lastMarkedAt: lastMarked,
+        teachers: teachers.length,
+        teachersMarked: teachers.filter((t) => t.status).length,
+        teachersPresent: teachers.filter((t) => t.status === "present" || t.status === "half_day").length,
       },
       classes: perClass.map((c) => ({ ...c, name: className(c) })),
       houses: houseWise,
@@ -217,3 +231,240 @@ export async function feeCollectionXlsx(user: UserContext) {
   return { data: Buffer.from(await wb.xlsx.writeBuffer()), fileName: `fees-${todayIST()}.xlsx` };
 }
 
+
+// ---------------------------------------------------------------------------------------------
+// Daily attendance report (REP-01), low-attendance list (REP-04), student & guardian export (REP-08)
+// ---------------------------------------------------------------------------------------------
+
+const DATE = /^\d{4}-\d{2}-\d{2}$/;
+/** First phone number of a student's guardians, primary guardian first. */
+const GUARDIAN_PHONE = sql<string | null>`(select u.phone from student_guardians sg join users u on u.id = sg.user_id where sg.student_id = "students"."id" order by sg.is_primary desc, u.name limit 1)`;
+
+/** One day's attendance for the whole school, or one class: class-wise counts and who was absent. */
+export async function dailyAttendance(user: UserContext, date = todayIST(), classId?: string) {
+  if (!DATE.test(date) || Number.isNaN(Date.parse(date))) throw new ServiceError("invalid", "Date is not valid.");
+  const day = await dashboard(user, date);
+  const list = classId ? day.classes.filter((c) => c.classId === classId) : day.classes;
+  if (classId && !list.length) throw new ServiceError("not_found", "Class not found.");
+  return staffTx(user, async (tx) => {
+    const sessions = list.length
+      ? await tx
+          .select({ classId: attendanceSessions.classId, markedBy: users.name })
+          .from(attendanceSessions)
+          .leftJoin(users, eq(users.id, attendanceSessions.markedBy))
+          .where(and(eq(attendanceSessions.date, date), eq(attendanceSessions.period, 0), inArray(attendanceSessions.classId, list.map((c) => c.classId))))
+      : [];
+    const absentees = list.length
+      ? await tx
+          .select({
+            studentId: students.id,
+            firstName: students.firstName,
+            lastName: students.lastName,
+            grade: classes.grade,
+            section: classes.section,
+            rollNo: students.rollNo,
+            status: attendanceRecords.status,
+            reason: attendanceRecords.reason,
+            phone: GUARDIAN_PHONE,
+          })
+          .from(attendanceRecords)
+          .innerJoin(attendanceSessions, eq(attendanceSessions.id, attendanceRecords.sessionId))
+          .innerJoin(students, eq(students.id, attendanceRecords.studentId))
+          .innerJoin(classes, eq(classes.id, attendanceSessions.classId))
+          .where(and(eq(attendanceSessions.date, date), eq(attendanceSessions.period, 0), inArray(attendanceSessions.classId, list.map((c) => c.classId)), ABSENT))
+          .orderBy(asc(classes.sortOrder), asc(classes.section), asc(students.rollNo))
+      : [];
+    const by = new Map(sessions.map((s) => [s.classId, s.markedBy]));
+    const classesOut = list.map((c) => ({ classId: c.classId, name: c.name, total: c.total, present: c.present, absent: c.absent, markedAt: c.markedAt, markedBy: by.get(c.classId) ?? null }));
+    const sum = (k: "total" | "present" | "absent") => classesOut.reduce((a, c) => a + c[k], 0);
+    return {
+      date,
+      scope: classId ? `Class ${list[0].name}` : "Whole school",
+      totals: { students: sum("total"), present: sum("present"), absent: sum("absent"), classesMarked: classesOut.filter((c) => c.markedAt).length, classes: classesOut.length },
+      classes: classesOut,
+      absentees: absentees.map((a) => ({
+        studentId: a.studentId,
+        name: `${a.firstName} ${a.lastName}`,
+        className: className(a),
+        rollNo: a.rollNo,
+        status: a.status,
+        reason: a.reason ? REASON[a.reason] : null,
+        phone: a.phone,
+      })),
+    };
+  });
+}
+
+export async function dailyAttendancePdf(user: UserContext, date = todayIST(), classId?: string) {
+  const d = await dailyAttendance(user, date, classId);
+  const [school] = await withUser(user, (tx) => tx.select().from(schools).where(eq(schools.id, user.schoolId)));
+  const pdf = await renderDailyReport({
+    school: { name: school.name, trustName: school.trustName, address: school.address, phone: school.phone, email: school.email, motto: school.motto },
+    ...d,
+  });
+  return { pdf, fileName: `attendance-${classId ? d.classes[0].name : "school"}-${date}.pdf` };
+}
+
+export async function dailyAttendanceXlsx(user: UserContext, date = todayIST(), classId?: string) {
+  const d = await dailyAttendance(user, date, classId);
+  const wb = new ExcelJS.Workbook();
+  const ws = wb.addWorksheet("Class-wise");
+  ws.addRow([`Daily attendance ${date}`, d.scope]).font = { bold: true };
+  ws.addRow(["Class", "Students", "Present", "Absent", "%", "Marked at", "Marked by"]).font = { bold: true };
+  for (const c of d.classes)
+    ws.addRow([
+      c.name,
+      c.total,
+      c.markedAt ? c.present : "",
+      c.markedAt ? c.absent : "",
+      c.markedAt && c.present + c.absent ? Math.round((c.present / (c.present + c.absent)) * 1000) / 10 : "",
+      c.markedAt ? c.markedAt.toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" }) : "Not marked",
+      c.markedBy ?? "",
+    ]);
+  ws.addRow(["Total", d.totals.students, d.totals.present, d.totals.absent]).font = { bold: true };
+  const ab = wb.addWorksheet("Absent");
+  ab.addRow(["Student", "Class", "Roll", "Status", "Reason", "Parent phone"]).font = { bold: true };
+  for (const a of d.absentees) ab.addRow([a.name, a.className, a.rollNo, a.status, a.reason ?? "", a.phone ?? ""]);
+  ws.getColumn(7).width = 20;
+  ab.getColumn(1).width = 24;
+  ab.getColumn(6).width = 14;
+  return { data: Buffer.from(await wb.xlsx.writeBuffer()), fileName: `attendance-${classId ? d.classes[0].name : "school"}-${date}.xlsx` };
+}
+
+/**
+ * Students whose attendance is below `below` % between two dates (default: this academic year so
+ * far). Only day-wise attendance counts; days a class was not marked are left out.
+ */
+export async function lowAttendance(user: UserContext, opts: { below?: number; from?: string; to?: string; classId?: string } = {}) {
+  const below = opts.below ?? 75;
+  if (!Number.isFinite(below) || below <= 0 || below > 100) throw new ServiceError("invalid", "Choose a percentage between 1 and 100.");
+  for (const d of [opts.from, opts.to]) if (d && (!DATE.test(d) || Number.isNaN(Date.parse(d)))) throw new ServiceError("invalid", "Date is not valid.");
+  return staffTx(user, async (tx) => {
+    const year = await currentYear(tx, user.schoolId);
+    const from = opts.from ?? year.startDate;
+    const to = opts.to ?? (todayIST() < year.endDate ? todayIST() : year.endDate);
+    if (from > to) throw new ServiceError("invalid", "The start date is after the end date.");
+    const rows = await tx
+      .select({
+        studentId: students.id,
+        firstName: students.firstName,
+        lastName: students.lastName,
+        rollNo: students.rollNo,
+        classId: classes.id,
+        grade: classes.grade,
+        section: classes.section,
+        present: sql<number>`count(*) filter (where ${PRESENT})::int`,
+        days: sql<number>`count(*)::int`,
+        phone: GUARDIAN_PHONE,
+      })
+      .from(attendanceRecords)
+      .innerJoin(attendanceSessions, eq(attendanceSessions.id, attendanceRecords.sessionId))
+      .innerJoin(students, eq(students.id, attendanceRecords.studentId))
+      .innerJoin(classes, eq(classes.id, students.classId))
+      .where(
+        and(
+          gte(attendanceSessions.date, from),
+          lte(attendanceSessions.date, to),
+          eq(attendanceSessions.period, 0),
+          eq(students.status, "active"),
+          opts.classId ? eq(students.classId, opts.classId) : undefined,
+        ),
+      )
+      .groupBy(students.id, students.firstName, students.lastName, students.rollNo, classes.id, classes.grade, classes.section, classes.sortOrder)
+      .having(sql`count(*) filter (where ${PRESENT}) * 100.0 < ${below} * count(*)`)
+      .orderBy(sql`count(*) filter (where ${PRESENT}) * 1.0 / count(*)`, asc(classes.sortOrder), asc(classes.section), asc(students.rollNo));
+    return {
+      below,
+      from,
+      to,
+      students: rows.map((r) => ({
+        studentId: r.studentId,
+        name: `${r.firstName} ${r.lastName}`,
+        classId: r.classId,
+        className: className(r),
+        rollNo: r.rollNo,
+        present: r.present,
+        absent: r.days - r.present,
+        days: r.days,
+        percent: Math.round((r.present / r.days) * 1000) / 10,
+        phone: r.phone,
+      })),
+    };
+  });
+}
+
+export async function lowAttendanceXlsx(user: UserContext, opts: Parameters<typeof lowAttendance>[1] = {}) {
+  const r = await lowAttendance(user, opts);
+  const wb = new ExcelJS.Workbook();
+  const ws = wb.addWorksheet("Low attendance");
+  ws.addRow([`Below ${r.below}% from ${r.from} to ${r.to}`]).font = { bold: true };
+  ws.addRow(["Student", "Class", "Roll", "Present", "Absent", "Days", "%", "Parent phone"]).font = { bold: true };
+  for (const s of r.students) ws.addRow([s.name, s.className, s.rollNo, s.present, s.absent, s.days, s.percent, s.phone ?? ""]);
+  ws.getColumn(1).width = 24;
+  ws.getColumn(8).width = 14;
+  return { data: Buffer.from(await wb.xlsx.writeBuffer()), fileName: `low-attendance-below-${r.below}-${r.to}.xlsx` };
+}
+
+const RELATION: Record<string, string> = { father: "Father", mother: "Mother", guardian: "Guardian" };
+
+/**
+ * Student & guardian data export (REP-08), office only. Holds children's personal data (DPDP), so every
+ * export is written to the audit log. Default: active students of the current year.
+ */
+export async function studentsExportXlsx(user: UserContext, opts: { classId?: string; includeLeft?: boolean } = {}) {
+  const { rows, guardians } = await staffTx(user, async (tx) => {
+    const rows = await tx
+      .select({
+        id: students.id,
+        admissionNo: students.admissionNo,
+        rollNo: students.rollNo,
+        firstName: students.firstName,
+        lastName: students.lastName,
+        grade: classes.grade,
+        section: classes.section,
+        house: houses.name,
+        dob: students.dob,
+        bloodGroup: students.bloodGroup,
+        address: students.address,
+        status: students.status,
+      })
+      .from(students)
+      .innerJoin(classes, eq(classes.id, students.classId))
+      .leftJoin(houses, eq(houses.id, students.houseId))
+      .where(and(inCurrentYear(), opts.classId ? eq(students.classId, opts.classId) : undefined, opts.includeLeft ? undefined : eq(students.status, "active")))
+      .orderBy(asc(classes.sortOrder), asc(classes.section), asc(students.rollNo));
+    const guardians = rows.length
+      ? await tx
+          .select({ studentId: studentGuardians.studentId, relation: studentGuardians.relation, isPrimary: studentGuardians.isPrimary, name: users.name, phone: users.phone, email: users.email })
+          .from(studentGuardians)
+          .innerJoin(users, eq(users.id, studentGuardians.userId))
+          .where(inArray(studentGuardians.studentId, rows.map((r) => r.id)))
+          .orderBy(desc(studentGuardians.isPrimary), asc(users.name))
+      : [];
+    await audit(tx, user, "students.export", "student", opts.classId ?? "all", { rows: rows.length, includeLeft: !!opts.includeLeft });
+    return { rows, guardians };
+  });
+  const wb = new ExcelJS.Workbook();
+  const ws = wb.addWorksheet("Students");
+  const g = (n: number) => [`Guardian ${n}`, `Relation ${n}`, `Phone ${n}`, `Email ${n}`];
+  ws.addRow(["Admission no.", "Class", "Roll", "First name", "Last name", "House", "Date of birth", "Blood group", "Address", "Status", ...g(1), ...g(2)]).font = { bold: true };
+  for (const r of rows) {
+    const gs = guardians.filter((x) => x.studentId === r.id).slice(0, 2);
+    ws.addRow([
+      r.admissionNo,
+      className(r),
+      r.rollNo,
+      r.firstName,
+      r.lastName,
+      r.house ?? "",
+      r.dob ?? "",
+      r.bloodGroup ?? "",
+      r.address ?? "",
+      r.status,
+      ...gs.flatMap((x) => [x.name, RELATION[x.relation] ?? x.relation, x.phone ?? "", x.email ?? ""]),
+    ]);
+  }
+  ws.views = [{ state: "frozen", ySplit: 1 }];
+  [14, 8, 6, 14, 14, 10, 12, 8, 40, 8, 20, 10, 12, 22, 20, 10, 12, 22].forEach((w, n) => (ws.getColumn(n + 1).width = w));
+  return { data: Buffer.from(await wb.xlsx.writeBuffer()), fileName: `students-${todayIST()}.xlsx`, count: rows.length };
+}

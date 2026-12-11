@@ -1,12 +1,21 @@
 /** School settings and reference data (office only): settings, houses, subjects, holidays. */
 import { and, asc, eq, gte } from "drizzle-orm";
 import { academicYears, holidays, houses, schools, subjects, type SchoolSettings } from "@/db/schema";
-import type { Tx, UserContext } from "@/lib/db";
+import type { DB, Tx, UserContext } from "@/lib/db";
 import { withUser } from "@/lib/db";
 import { audit, clean, ServiceError, staffTx } from "./common";
 
 export const HOUSE_COLORS = ["red", "blue", "green", "yellow"] as const;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+/**
+ * The school the public website and enquiry form belong to: one deployment serves one school, so it
+ * is the first school created (fixed order, so a second school row can never swap it).
+ */
+export async function websiteSchoolId(db: Pick<DB, "select">) {
+  const [school] = await db.select({ id: schools.id }).from(schools).orderBy(asc(schools.createdAt), asc(schools.id)).limit(1);
+  return school?.id ?? null;
+}
 
 export async function currentYear(tx: Tx, schoolId: string) {
   const [y] = await tx

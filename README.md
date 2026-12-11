@@ -24,6 +24,8 @@ npm run dev                   # http://localhost:3000
 npm run worker                # in a second terminal: sends parent notifications
 ```
 
+Check that everything is up: http://localhost:3000/api/health (database, Redis, worker heartbeat, queue).
+
 ### Email in development
 
 Every email the app sends (setup codes to staff with an email address, "forgot password" alerts to the office) is caught by **Mailpit**, which is free and runs in docker compose. Open http://localhost:8025 to read them. Nothing reaches a real inbox. In production, set `SMTP_URL` to the school's mail provider; leave it empty to switch email off.
@@ -48,7 +50,7 @@ Accounts start without a password: the office gives a one-time **setup code** (l
 | --- | --- |
 | `npm run dev` / `build` / `start` | Next.js app |
 | `npm run worker` | Background worker (BullMQ): parent alerts, notices, fee and event reminders, nightly backup |
-| `npm test` | Vitest: RLS, attendance, alerts, office services, import, exams & results, promotion, notices, events, materials, fees & Razorpay webhooks, privacy, enquiries, backups, reports (uses database `school_test`) |
+| `npm test` | Vitest: RLS, attendance, alerts, office services, import, exams & results, promotion, notices, events, materials, fees & Razorpay webhooks, privacy, enquiries, backups, result PDF uploads, staff attendance, live events, health (uses database `school_test` and Redis database 15, both emptied before each run) |
 | `npm run lint` / `typecheck` | ESLint / TypeScript |
 | `npm run db:generate` | Create a migration from `src/db/schema.ts` |
 | `npm run db:migrate` / `db:seed` | Apply migrations / load demo data (wipes data!) |

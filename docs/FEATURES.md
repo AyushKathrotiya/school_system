@@ -45,11 +45,11 @@ When a feature is done, add the date: `- [x] ✅ ATT-03 … (done 2027-01-12)`.
 | 14. Reports & exports | 0 | 4 | 0 | 9 |
 | 15. Multi-language (EN / हिंदी / ગુજરાતી) | 4 | 0 | 1 | 8 |
 | 16. Security, privacy & compliance | 5 | 3 | 1 | 13 |
-| 17. Official school website | 0 | 0 | 0 | 22 |
+| 17. Official school website | 0 | 1 | 0 | 22 |
 | 18. Website admin & SEO | 0 | 0 | 0 | 12 |
 | 19. PWA, performance & quality | 4 | 0 | 0 | 11 |
 | 20. Operations, launch & handover | 2 | 0 | 0 | 14 |
-| **Total** | **82** | **56** | **17** | **277** |
+| **Total** | **82** | **57** | **17** | **277** |
 
 ---
 
@@ -308,7 +308,7 @@ When a feature is done, add the date: `- [x] ✅ ATT-03 … (done 2027-01-12)`.
 - [ ] 🟡 SEC-13 **MUST** Rate limiting on public endpoints (enquiry form, login, webhooks) _(login lockout, enquiry form 5/hour per IP, signed webhooks)_
 
 ## 17. Official school website
-- [ ] WEB-01 **MUST** Theme system with design tokens; 3 themes switchable (A Classic Trust / B Bright & Friendly / C Modern Minimal)
+- [ ] 🟡 WEB-01 **MUST** Theme system with design tokens; 3 themes switchable (A Classic Trust / B Bright & Friendly / C Modern Minimal) _(School Blue chosen, D-026; tokens for all four in `globals.css`; checked once the website pages exist)_
 - [ ] WEB-02 **MUST** Top bar: phone, email, language switch
 - [ ] WEB-03 **MUST** Main nav + mobile menu + **Parent Login** button
 - [ ] WEB-04 **MUST** Home: hero with tagline, Admissions + Take a Tour buttons

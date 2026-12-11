@@ -200,13 +200,13 @@ Top bar: phone, email, **language switch (English / हिंदी / ગુજ�
 - HTTPS, regular backups, updates.
 - Key pages in English, Hindi and Gujarati.
 
-### 4.4 Design themes (school will choose one)
-Three website looks were mocked up for the school to choose from:
+### 4.4 Design themes
+Three website looks were mocked up for the school:
 - **Option A, Classic Trust:** navy `#1B2F5E` + gold `#C9A227` on cream `#FBF8F1`; serif headings (Lora) + Source Sans 3 body; split navy hero with framed school image.
 - **Option B, Bright & Friendly:** green `#178A55` + yellow `#FFC93C` on mint `#F3FBF6`; Poppins; rounded corners (22px), playful blobs, illustration hero.
 - **Option C, Modern Minimal:** maroon `#8E1B3A` + coral `#FF6B4A` on white; Montserrat headings + DM Sans body; big bold typography ("Small school. Big dreams.").
 
-Until the school chooses, build with design tokens (CSS variables / Tailwind theme) so the theme can be switched easily.
+**Chosen (D-026, 2026-12-11): "School Blue"**, Option A rebuilt on the school's own signboard and logo colours, sharing the app's blue. See `docs/design/THEME.md`; preview `docs/design/website-themes.html`. The tokens (`[data-site-theme]` in `src/app/globals.css`) keep A/B/C switchable if the school prefers another.
 
 ---
 
@@ -455,5 +455,5 @@ Timetable, transport/GPS tracking, library, staff payroll/HR, biometric/RFID att
 9. Should students get their own logins?
 10. Contact-teacher method: in-app message, WhatsApp link, or phone call only?
 11. Photo consent policy for showing students on the public website.
-12. Which **website theme** (A Classic Trust / B Bright & Friendly / C Modern Minimal)?
+12. ~~Which website theme?~~ School Blue chosen (D-026); the school can still switch to A/B/C.
 13. Domain name preference and who holds the accounts (school's name).

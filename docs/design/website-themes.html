@@ -1,0 +1,433 @@
+<!doctype html>
+<!--
+  Website theme comparison (open with ?theme=rec | a | b | c and optional &lang=hi | gu).
+  Same real content in every theme so the school compares looks, not words.
+  rec = recommended "School Blue" (Option A rebuilt on the school's own signboard/logo colours, D-026).
+  Fonts load from node_modules (@fontsource); open this file from the repo checkout.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Website theme preview: Pravinkumar G. Vora School</title>
+<link rel="stylesheet" href="../../node_modules/@fontsource/poppins/400.css" />
+<link rel="stylesheet" href="../../node_modules/@fontsource/poppins/500.css" />
+<link rel="stylesheet" href="../../node_modules/@fontsource/poppins/600.css" />
+<link rel="stylesheet" href="../../node_modules/@fontsource/poppins/700.css" />
+<link rel="stylesheet" href="../../node_modules/@fontsource/lora/500.css" />
+<link rel="stylesheet" href="../../node_modules/@fontsource/lora/600.css" />
+<link rel="stylesheet" href="../../node_modules/@fontsource/lora/600-italic.css" />
+<link rel="stylesheet" href="../../node_modules/@fontsource/lora/700.css" />
+<link rel="stylesheet" href="../../node_modules/@fontsource/source-sans-3/400.css" />
+<link rel="stylesheet" href="../../node_modules/@fontsource/source-sans-3/600.css" />
+<link rel="stylesheet" href="../../node_modules/@fontsource/montserrat/700.css" />
+<link rel="stylesheet" href="../../node_modules/@fontsource/montserrat/800.css" />
+<link rel="stylesheet" href="../../node_modules/@fontsource/dm-sans/400.css" />
+<link rel="stylesheet" href="../../node_modules/@fontsource/dm-sans/600.css" />
+<link rel="stylesheet" href="../../node_modules/@fontsource/noto-sans-devanagari/400.css" />
+<link rel="stylesheet" href="../../node_modules/@fontsource/noto-sans-devanagari/600.css" />
+<link rel="stylesheet" href="../../node_modules/@fontsource/noto-sans-gujarati/400.css" />
+<link rel="stylesheet" href="../../node_modules/@fontsource/noto-sans-gujarati/600.css" />
+<link rel="stylesheet" href="../../node_modules/@fontsource/noto-serif-devanagari/600.css" />
+<link rel="stylesheet" href="../../node_modules/@fontsource/noto-serif-gujarati/600.css" />
+<style>
+/* ---------------- Theme tokens ---------------- */
+:root, [data-theme="rec"] {
+  --brand: #234e9a;          /* app primary = signboard royal blue */
+  --brand-deep: #16306a;     /* hero ground, like the signboard */
+  --sky: #5aa2d6;            /* emblem outline */
+  --gold: #f3c744;           /* buttons on blue (navy text) */
+  --gold-line: #c9a227;      /* gold on white: rules and small marks */
+  --paper: #ffffff;
+  --tint: #f2f6fc;
+  --ink: #1e2433;
+  --muted: #5f6880;
+  --line: #dde4f0;
+  --on-brand: #ffffff;
+  --head: "Lora", "Noto Serif Devanagari", "Noto Serif Gujarati", Georgia, serif;
+  --body: "Poppins", "Noto Sans Devanagari", "Noto Sans Gujarati", system-ui, sans-serif;
+  --r-sm: 10px; --r-md: 14px; --r-lg: 18px;
+}
+[data-theme="a"] {
+  --brand: #1b2f5e; --brand-deep: #1b2f5e; --sky: #c9a227; --gold: #c9a227; --gold-line: #c9a227;
+  --paper: #fbf8f1; --tint: #f4efe2; --ink: #1f2430; --muted: #6a6556; --line: #e6dfcd;
+  --head: "Lora", "Noto Serif Devanagari", "Noto Serif Gujarati", Georgia, serif;
+  --body: "Source Sans 3", "Noto Sans Devanagari", "Noto Sans Gujarati", system-ui, sans-serif;
+  --r-sm: 4px; --r-md: 6px; --r-lg: 8px;
+}
+[data-theme="b"] {
+  --brand: #178a55; --brand-deep: #178a55; --sky: #8fd3ae; --gold: #ffc93c; --gold-line: #e6a800;
+  --paper: #f3fbf6; --tint: #e3f5ea; --ink: #18322a; --muted: #4f6b60; --line: #cfe9d9;
+  --head: "Poppins", "Noto Sans Devanagari", "Noto Sans Gujarati", system-ui, sans-serif;
+  --body: "Poppins", "Noto Sans Devanagari", "Noto Sans Gujarati", system-ui, sans-serif;
+  --r-sm: 14px; --r-md: 22px; --r-lg: 22px;
+}
+[data-theme="c"] {
+  --brand: #8e1b3a; --brand-deep: #8e1b3a; --sky: #ff6b4a; --gold: #ff6b4a; --gold-line: #ff6b4a;
+  --paper: #ffffff; --tint: #fbf3f4; --ink: #1d1416; --muted: #6e5d61; --line: #eedfe2;
+  --head: "Montserrat", "Noto Sans Devanagari", "Noto Sans Gujarati", system-ui, sans-serif;
+  --body: "DM Sans", "Noto Sans Devanagari", "Noto Sans Gujarati", system-ui, sans-serif;
+  --r-sm: 0px; --r-md: 0px; --r-lg: 0px;
+}
+
+/* ---------------- Base ---------------- */
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.6 var(--body); }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--sky); outline-offset: 2px; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+h1, h2, h3 { font-family: var(--head); line-height: 1.15; margin: 0; }
+h2 { font-size: 30px; font-weight: 600; letter-spacing: -0.01em; }
+h3 { font-size: 18px; font-weight: 600; }
+p { margin: 0; }
+.btn { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 22px; border-radius: var(--r-md);
+  font: 600 15px/1 var(--body); text-decoration: none; border: 2px solid transparent; }
+.btn-gold { background: var(--gold); color: var(--brand-deep); }
+.btn-line { border-color: rgb(255 255 255 / 0.55); color: var(--on-brand); }
+.btn-brand { background: var(--brand); color: #fff; }
+
+/* Top bar */
+.topbar { background: var(--brand-deep); color: rgb(255 255 255 / 0.85); font-size: 13px; }
+.topbar .wrap { display: flex; justify-content: space-between; align-items: center; min-height: 36px; gap: 16px; }
+.topbar .contact { display: flex; gap: 20px; flex-wrap: wrap; }
+.langs { display: flex; gap: 2px; }
+.langs a { text-decoration: none; padding: 3px 10px; border-radius: 999px; }
+.langs a[aria-current] { background: rgb(255 255 255 / 0.16); color: #fff; }
+
+/* Header */
+header.site { background: var(--paper); border-bottom: 1px solid var(--line); position: relative; z-index: 2; }
+header.site .wrap { display: flex; align-items: center; gap: 24px; min-height: 84px; }
+.brandmark { display: flex; align-items: center; gap: 12px; text-decoration: none; margin-right: auto; }
+.brandmark img { width: 58px; height: 58px; object-fit: contain; }
+.brandmark .t1 { font: 600 19px/1.15 var(--head); color: var(--brand); white-space: nowrap; }
+.brandmark .t2 { font-size: 12.5px; color: var(--muted); }
+nav.main { display: flex; gap: 2px; align-items: center; font-size: 14px; white-space: nowrap; }
+nav.main a { text-decoration: none; padding: 8px 9px; border-radius: var(--r-sm); color: var(--ink); }
+nav.main a[aria-current] { color: var(--brand); font-weight: 600; }
+nav.main .login { margin-left: 8px; background: var(--brand); color: #fff; padding: 10px 18px; border-radius: var(--r-md); font-weight: 600; }
+.menu-btn { display: none; }
+
+/* Hero (shared bones) */
+.hero { position: relative; overflow: hidden; }
+.hero .wrap { position: relative; display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 48px; align-items: center; padding-top: 72px; padding-bottom: 80px; }
+.hero .trust { font-size: 15px; opacity: 0.85; margin-bottom: 14px; }
+.hero h1 { font-size: 56px; font-weight: 700; letter-spacing: -0.015em; }
+.hero .motto { font: italic 600 24px/1.3 var(--head); margin-top: 16px; }
+.hero .lead { font-size: 17px; max-width: 34em; margin-top: 18px; opacity: 0.9; }
+.hero .ctas { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 30px; }
+
+/* REC hero: deep signboard blue, faint notebook ruling from the logo, octagon frame */
+[data-theme="rec"] .hero { background: var(--brand-deep); color: #fff; }
+[data-theme="rec"] .hero::before { content: ""; position: absolute; inset: 0;
+  background: repeating-linear-gradient(to bottom, transparent 0 35px, rgb(90 162 214 / 0.13) 35px 36px);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 55%, #000 100%); mask-image: linear-gradient(90deg, transparent 0%, #000 55%, #000 100%); }
+[data-theme="rec"] .hero .motto { color: var(--gold); }
+.octa { position: relative; width: min(100%, 440px); aspect-ratio: 1; justify-self: end; }
+.octa .ring, .octa .ring2, .octa .photo { position: absolute; clip-path: polygon(29.3% 0, 70.7% 0, 100% 29.3%, 100% 70.7%, 70.7% 100%, 29.3% 100%, 0 70.7%, 0 29.3%); }
+.octa .ring { inset: 0; background: var(--sky); }
+.octa .ring2 { inset: 7px; background: var(--brand-deep); }
+.octa .photo { inset: 16px; background: #dfeaf7; display: grid; place-items: center; }
+.octa .photo svg { width: 100%; height: 100%; display: block; }
+.octa .tag { position: absolute; left: 50%; bottom: -14px; transform: translateX(-50%); background: #fff; color: var(--brand-deep);
+  font-size: 13px; padding: 6px 14px; border-radius: 999px; white-space: nowrap; box-shadow: 0 6px 18px rgb(0 0 0 / 0.18); }
+
+/* A hero: split navy panel + framed image */
+[data-theme="a"] .hero { background: linear-gradient(90deg, var(--brand) 0 58%, var(--paper) 58% 100%); color: #fff; }
+[data-theme="a"] .hero .motto { color: var(--gold); }
+[data-theme="a"] .octa .ring, [data-theme="a"] .octa .ring2, [data-theme="a"] .octa .photo { clip-path: none; }
+[data-theme="a"] .octa .ring { background: var(--gold); inset: 0; }
+[data-theme="a"] .octa .ring2 { inset: 10px; background: var(--paper); }
+[data-theme="a"] .octa .photo { inset: 22px; }
+[data-theme="a"] .octa { aspect-ratio: 4 / 4.4; }
+
+/* B hero: mint, blobs, illustration */
+[data-theme="b"] .hero { background: var(--paper); color: var(--ink); }
+[data-theme="b"] .hero::before { content: ""; position: absolute; width: 520px; height: 520px; right: -80px; top: -120px; border-radius: 46% 54% 58% 42% / 48% 40% 60% 52%; background: var(--gold); opacity: 0.55; }
+[data-theme="b"] .hero::after { content: ""; position: absolute; width: 260px; height: 260px; left: -90px; bottom: -110px; border-radius: 50%; background: var(--sky); opacity: 0.45; }
+[data-theme="b"] .hero h1 { color: var(--brand); }
+[data-theme="b"] .hero .motto { color: var(--brand); font-family: var(--body); font-style: normal; font-weight: 600; font-size: 20px; }
+[data-theme="b"] .btn-line { border-color: var(--brand); color: var(--brand); }
+[data-theme="b"] .btn-gold { color: var(--ink); }
+[data-theme="b"] .octa .ring, [data-theme="b"] .octa .ring2, [data-theme="b"] .octa .photo { clip-path: none; border-radius: 40% 60% 55% 45% / 50% 45% 55% 50%; }
+[data-theme="b"] .octa .ring { background: #fff; }
+[data-theme="b"] .octa .ring2 { display: none; }
+[data-theme="b"] .octa .photo { inset: 14px; overflow: hidden; }
+[data-theme="b"] nav.main .login { border-radius: 999px; }
+
+/* C hero: white, huge type */
+[data-theme="c"] .hero { background: var(--paper); color: var(--ink); border-bottom: 6px solid var(--brand); }
+[data-theme="c"] .hero .wrap { grid-template-columns: 1fr; padding-top: 64px; padding-bottom: 64px; }
+[data-theme="c"] .hero h1 { font-size: 92px; font-weight: 800; letter-spacing: -0.03em; line-height: 0.98; color: var(--brand); max-width: 11ch; }
+[data-theme="c"] .hero .schoolname { font: 700 22px/1.2 var(--head); margin-bottom: 18px; }
+[data-theme="c"] .hero .motto { font-family: var(--body); font-style: normal; font-size: 18px; color: var(--sky); }
+[data-theme="c"] .btn-gold { background: var(--sky); color: #fff; }
+[data-theme="c"] .btn-line { border-color: var(--ink); color: var(--ink); }
+[data-theme="c"] .octa { display: none; }
+.schoolname { display: none; }
+[data-theme="c"] .schoolname { display: block; }
+[data-theme="c"] .hero .trust { display: none; }
+
+/* Ticker */
+.ticker { background: var(--tint); border-bottom: 1px solid var(--line); font-size: 14.5px; }
+.ticker .wrap { display: flex; gap: 18px; align-items: center; min-height: 52px; overflow: hidden; }
+.ticker strong { color: var(--brand); flex: none; font-weight: 600; }
+.ticker .items { display: flex; gap: 36px; white-space: nowrap; color: var(--ink); }
+.ticker .items span::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--gold-line); margin-right: 10px; vertical-align: middle; }
+
+/* Quick links */
+.quick { padding: 48px 0 8px; }
+.quick .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.qcard { display: flex; gap: 14px; align-items: flex-start; padding: 20px; background: var(--paper); border: 1px solid var(--line); border-radius: var(--r-lg); text-decoration: none; }
+.qcard .ic { flex: none; width: 44px; height: 44px; display: grid; place-items: center; color: var(--brand); background: var(--tint); border-radius: var(--r-sm); }
+[data-theme="rec"] .qcard .ic { clip-path: polygon(29.3% 0, 70.7% 0, 100% 29.3%, 100% 70.7%, 70.7% 100%, 29.3% 100%, 0 70.7%, 0 29.3%); border-radius: 0; }
+.qcard b { display: block; font-weight: 600; font-size: 16px; }
+.qcard small { color: var(--muted); font-size: 13.5px; line-height: 1.45; display: block; margin-top: 2px; }
+
+/* Board + events */
+.board { padding: 48px 0; }
+.board .cols { display: grid; grid-template-columns: 1.25fr 1fr; gap: 32px; }
+.sec-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 18px; gap: 12px; }
+.sec-head a { color: var(--brand); font-weight: 600; font-size: 14.5px; text-decoration: none; }
+.notice { display: grid; grid-template-columns: 64px 1fr; gap: 16px; padding: 16px 0; border-top: 1px solid var(--line); }
+.notice:last-child { border-bottom: 1px solid var(--line); }
+.date { text-align: center; border-radius: var(--r-sm); background: var(--tint); padding: 8px 0; line-height: 1.1; }
+.date b { display: block; font: 700 22px/1 var(--head); color: var(--brand); }
+.date span { font-size: 12.5px; color: var(--muted); }
+.cat { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 10px; border-radius: 999px; margin-bottom: 4px; background: var(--tint); color: var(--brand); }
+.cat.cat-holiday { background: #fdf2d0; color: #7a5a00; }
+.cat.cat-exam { background: #e9eefc; color: #2a47a8; }
+.cat.cat-adm { background: #e4f4ec; color: #17673f; }
+.notice h3 { font-family: var(--body); font-size: 16px; }
+.notice p { color: var(--muted); font-size: 14.5px; margin-top: 2px; }
+.pdf { font-size: 13.5px; color: var(--brand); font-weight: 600; text-decoration: none; display: inline-block; margin-top: 6px; }
+.event { display: grid; grid-template-columns: 108px 1fr; border: 1px solid var(--line); border-radius: var(--r-lg); overflow: hidden; margin-bottom: 14px; background: var(--paper); }
+.event .when { background: var(--brand); color: #fff; padding: 16px 12px; text-align: center; }
+[data-theme="c"] .event .when { background: var(--ink); }
+.event .when b { display: block; font: 700 30px/1 var(--head); }
+.event .when span { font-size: 13px; opacity: 0.85; }
+.event .what { padding: 14px 18px; }
+.event .what p { color: var(--muted); font-size: 14px; margin-top: 4px; }
+
+/* Sections */
+.sections { background: var(--tint); padding: 56px 0; }
+.sections .intro { max-width: 46em; margin-bottom: 28px; }
+.sections .intro p { color: var(--muted); margin-top: 10px; }
+.sgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.scard { background: var(--paper); border-radius: var(--r-lg); padding: 24px; border: 1px solid var(--line); }
+.scard .range { font-size: 14px; color: var(--brand); font-weight: 600; margin-top: 4px; }
+.scard p { color: var(--muted); font-size: 14.5px; margin-top: 10px; }
+[data-theme="rec"] .scard { border-top: 4px solid var(--sky); }
+[data-theme="a"] .scard { border-top: 3px solid var(--gold); }
+
+/* Admissions steps (a real sequence, so numbered) */
+.adm { padding: 56px 0; }
+.adm .box { display: grid; grid-template-columns: 1fr 1.4fr; gap: 40px; align-items: center; }
+.adm .box > div > p { color: var(--muted); margin-top: 10px; }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; counter-reset: s; }
+.steps li { counter-increment: s; padding: 18px 16px; border-radius: var(--r-md); background: var(--tint); font-size: 14px; color: var(--muted); }
+.steps li::before { content: counter(s); display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--brand); color: #fff; font-weight: 600; margin-bottom: 10px; }
+[data-theme="rec"] .steps li::before { clip-path: polygon(29.3% 0, 70.7% 0, 100% 29.3%, 100% 70.7%, 70.7% 100%, 29.3% 100%, 0 70.7%, 0 29.3%); border-radius: 0; }
+.steps li b { display: block; color: var(--ink); font-size: 15.5px; }
+
+/* Footer */
+footer.site { background: var(--brand-deep); color: rgb(255 255 255 / 0.85); padding: 48px 0 28px; font-size: 14.5px; }
+[data-theme="c"] footer.site { background: var(--ink); }
+[data-theme="b"] footer.site { background: #0f5c39; }
+footer .fgrid { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 32px; }
+footer h3 { color: #fff; font-size: 16px; margin-bottom: 10px; font-family: var(--body); }
+footer .fname { font: 600 20px/1.2 var(--head); color: #fff; }
+footer .fine { border-top: 1px solid rgb(255 255 255 / 0.15); margin-top: 32px; padding-top: 18px; font-size: 13px; opacity: 0.75; }
+
+/* ---------------- Mobile ---------------- */
+@media (max-width: 1120px) { nav.main a:not(.login) { display: none; } nav.main a[aria-current] { display: inline; } .menu-btn { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--line); background: var(--paper); border-radius: var(--r-md); padding: 10px 14px; font: 600 14px var(--body); color: var(--ink); } }
+@media (max-width: 860px) {
+  .wrap { padding: 0 18px; }
+  .topbar .contact span:not(:first-child) { display: none; }
+  .brandmark .t1 { white-space: normal; }
+  .brandmark { min-width: 0; }
+  nav.main { display: none; }
+  .menu-btn { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--line); background: var(--paper); border-radius: var(--r-md); padding: 10px 14px; font: 600 14px var(--body); color: var(--ink); }
+  header.site .wrap { min-height: 72px; gap: 12px; }
+  .brandmark img { width: 46px; height: 46px; }
+  .brandmark .t1 { font-size: 16px; }
+  .brandmark .t2 { display: none; }
+  .hero .wrap { grid-template-columns: 1fr; gap: 36px; padding-top: 40px; padding-bottom: 56px; }
+  .hero h1 { font-size: 36px; }
+  .hero .motto { font-size: 19px; }
+  .hero .lead { font-size: 15.5px; }
+  .octa { justify-self: center; width: 78%; }
+  [data-theme="a"] .hero { background: var(--brand); }
+  [data-theme="c"] .hero h1 { font-size: 52px; }
+  .ticker .wrap { flex-direction: column; align-items: flex-start; gap: 4px; padding-top: 12px; padding-bottom: 12px; }
+  .ticker .items { flex-direction: column; gap: 4px; white-space: normal; }
+  .quick .grid { grid-template-columns: 1fr 1fr; gap: 12px; }
+  .qcard { flex-direction: column; padding: 16px; }
+  .qcard small { display: none; }
+  .board .cols, .adm .box, footer .fgrid { grid-template-columns: 1fr; }
+  .sgrid { grid-template-columns: 1fr; }
+  .steps { grid-template-columns: 1fr 1fr; }
+  h2 { font-size: 25px; }
+}
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-adm" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M3 9l9-5 9 5-9 5-9-5zm4 2.5V16c0 1.5 2.5 3 5 3s5-1.5 5-3v-4.5M21 9v6"/></symbol>
+  <symbol id="i-not" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4 10v4h3l6 4V6L7 10H4zm13-1.5a4 4 0 010 7"/></symbol>
+  <symbol id="i-cam" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4 8h3l2-2.5h6L17 8h3v11H4V8zm8 8.5a3.5 3.5 0 100-7 3.5 3.5 0 000 7z"/></symbol>
+  <symbol id="i-par" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M8 3h8a1 1 0 011 1v16a1 1 0 01-1 1H8a1 1 0 01-1-1V4a1 1 0 011-1zm3 15h2"/></symbol>
+</svg>
+
+<div class="topbar"><div class="wrap">
+  <div class="contact"><span>022 2811 0819</span><span>pgvoraschool@gmail.com</span><span>022 2812 6375</span></div>
+  <div class="langs" role="group" aria-label="Language">
+    <a href="#" data-l="en">English</a><a href="#" data-l="hi" lang="hi">हिंदी</a><a href="#" data-l="gu" lang="gu">ગુજરાતી</a>
+  </div>
+</div></div>
+
+<header class="site"><div class="wrap">
+  <a class="brandmark" href="#">
+    <img src="../../public/logo-emblem.png" alt="" />
+    <span><span class="t1">Pravinkumar G. Vora School</span><br /><span class="t2">Mira Road (E), Thane</span></span>
+  </a>
+  <nav class="main" aria-label="Main">
+    <a href="#" aria-current="page" data-t="n1">Home</a><a href="#" data-t="n2">About us</a><a href="#" data-t="n3">Academics</a>
+    <a href="#" data-t="n4">Notices &amp; events</a><a href="#" data-t="n5">Admissions</a><a href="#" data-t="n6">Gallery</a><a href="#" data-t="n7">Contact</a>
+    <a href="#" class="login" data-t="login">Parent login</a>
+  </nav>
+  <button class="menu-btn" type="button" aria-label="Open menu"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span data-t="menu">Menu</span></button>
+</div></header>
+
+<section class="hero"><div class="wrap">
+  <div>
+    <p class="trust" data-t="trust">Sai Kiran Charitable Trust</p>
+    <p class="schoolname">Pravinkumar G. Vora School</p>
+    <h1 data-t="h1">Pravinkumar G. Vora School</h1>
+    <p class="motto" data-t="motto">Knowledge is strength supreme</p>
+    <p class="lead" data-t="lead">Pre-primary, primary and secondary classes up to Std 10, on the Maharashtra State Board, in Mira Road (E).</p>
+    <div class="ctas">
+      <a class="btn btn-gold" href="#" data-t="cta1">Admissions 2027–28</a>
+      <a class="btn btn-line" href="#" data-t="cta2">Visit the school</a>
+    </div>
+  </div>
+  <div class="octa">
+    <div class="ring"></div><div class="ring2"></div>
+    <div class="photo">
+      <!-- Illustration stands in until the school's own photos arrive. -->
+      <svg viewBox="0 0 400 400" role="img" aria-label="Illustration of the school building">
+        <rect width="400" height="400" fill="var(--tint)"/>
+        <circle cx="312" cy="96" r="34" fill="var(--gold)" opacity=".85"/>
+        <rect x="0" y="300" width="400" height="100" fill="var(--sky)" opacity=".35"/>
+        <rect x="70" y="150" width="260" height="160" fill="#fff"/>
+        <rect x="70" y="150" width="260" height="160" fill="none" stroke="var(--brand)" stroke-width="4"/>
+        <polygon points="58,152 200,92 342,152" fill="var(--brand)"/>
+        <rect x="176" y="236" width="48" height="74" fill="var(--brand)"/>
+        <g fill="var(--sky)"><rect x="96" y="178" width="40" height="34"/><rect x="152" y="178" width="40" height="34"/><rect x="208" y="178" width="40" height="34"/><rect x="264" y="178" width="40" height="34"/>
+        <rect x="96" y="244" width="40" height="34"/><rect x="264" y="244" width="40" height="34"/></g>
+        <rect x="194" y="60" width="4" height="40" fill="var(--ink)"/><rect x="198" y="60" width="30" height="18" fill="var(--gold-line)"/>
+        <rect x="100" y="306" width="200" height="8" fill="var(--ink)" opacity=".2"/>
+      </svg>
+    </div>
+    <span class="tag" data-t="phototag">School photo goes here</span>
+  </div>
+</div></section>
+
+<div class="ticker"><div class="wrap">
+  <strong data-t="latest">Latest</strong>
+  <div class="items">
+    <span data-t="tk1">School closed on 25 December for Christmas</span>
+    <span data-t="tk2">Annual Day on 30 December in the school hall</span>
+    <span data-t="tk3">Admissions for 2027–28 are open</span>
+  </div>
+</div></div>
+
+<section class="quick"><div class="wrap"><div class="grid">
+  <a class="qcard" href="#"><span class="ic"><svg width="24" height="24"><use href="#i-adm"/></svg></span><span><b data-t="q1">Admissions</b><small data-t="q1s">Process, eligibility and the enquiry form</small></span></a>
+  <a class="qcard" href="#"><span class="ic"><svg width="24" height="24"><use href="#i-not"/></svg></span><span><b data-t="q2">Notices</b><small data-t="q2s">Exams, holidays and circulars</small></span></a>
+  <a class="qcard" href="#"><span class="ic"><svg width="24" height="24"><use href="#i-cam"/></svg></span><span><b data-t="q3">Events &amp; photos</b><small data-t="q3s">What's coming up and past albums</small></span></a>
+  <a class="qcard" href="#"><span class="ic"><svg width="24" height="24"><use href="#i-par"/></svg></span><span><b data-t="q4">Parent app</b><small data-t="q4s">Attendance, notices and results</small></span></a>
+</div></div></section>
+
+<section class="board"><div class="wrap cols">
+  <div>
+    <div class="sec-head"><h2 data-t="nb">Notice board</h2><a href="#" data-t="all">All notices</a></div>
+    <div class="notice"><div class="date"><b>25</b><span>Dec</span></div><div><span class="cat cat-holiday" data-t="c1">Holiday</span><h3 data-t="nt1">Christmas holiday</h3><p data-t="nb1">School will remain closed on 25 December.</p></div></div>
+    <div class="notice"><div class="date"><b>05</b><span>Jan</span></div><div><span class="cat cat-exam" data-t="c2">Exam</span><h3 data-t="nt2">Second term exam timetable</h3><p data-t="nb2">Exams for Std 1 to 10 begin on 12 January.</p><a class="pdf" href="#" data-t="pdf">Download timetable (PDF)</a></div></div>
+    <div class="notice"><div class="date"><b>01</b><span>Dec</span></div><div><span class="cat cat-adm" data-t="c3">Admissions</span><h3 data-t="nt3">Admissions for 2027–28 are open</h3><p data-t="nb3">Enquire online or visit the school office.</p></div></div>
+  </div>
+  <div>
+    <div class="sec-head"><h2 data-t="up">Upcoming events</h2><a href="#" data-t="cal">Calendar</a></div>
+    <div class="event"><div class="when"><b>30</b><span>Dec, Wed</span></div><div class="what"><h3 data-t="e1">Annual Day</h3><p data-t="e1s">5 pm, school hall. Songs, dances and prize distribution.</p></div></div>
+    <div class="event"><div class="when"><b>26</b><span>Jan, Tue</span></div><div class="what"><h3 data-t="e2">Republic Day</h3><p data-t="e2s">8 am, school ground. Flag hoisting and march past.</p></div></div>
+  </div>
+</div></section>
+
+<section class="sections"><div class="wrap">
+  <div class="intro"><h2 data-t="secs">From the first day of school to the SSC exam</h2><p data-t="secsp">Three sections on one campus, following the Maharashtra State Board syllabus.</p></div>
+  <div class="sgrid">
+    <div class="scard"><h3 data-t="s1">Pre-primary</h3><p class="range" data-t="s1r">Nursery, Jr. KG and Sr. KG</p><p data-t="s1p">Learning through play, songs and stories.</p></div>
+    <div class="scard"><h3 data-t="s2">Primary</h3><p class="range" data-t="s2r">Std 1 to Std 4</p><p data-t="s2p">Reading, writing and numbers built step by step.</p></div>
+    <div class="scard"><h3 data-t="s3">Secondary</h3><p class="range" data-t="s3r">Std 5 to Std 10</p><p data-t="s3p">Preparation for the SSC board examination.</p></div>
+  </div>
+</div></section>
+
+<section class="adm"><div class="wrap box">
+  <div><h2 data-t="admh">Admissions 2027–28</h2><p data-t="admp">Four steps from your first question to your child's first day.</p><p style="margin-top:22px"><a class="btn btn-brand" href="#" data-t="enq">Send an enquiry</a></p></div>
+  <ol class="steps">
+    <li><b data-t="st1">Enquire</b><span data-t="st1s">Online form or a visit</span></li>
+    <li><b data-t="st2">Apply</b><span data-t="st2s">Form and documents</span></li>
+    <li><b data-t="st3">Interaction</b><span data-t="st3s">Meet the teachers</span></li>
+    <li><b data-t="st4">Confirm</b><span data-t="st4s">Fees and joining date</span></li>
+  </ol>
+</div></section>
+
+<footer class="site"><div class="wrap">
+  <div class="fgrid">
+    <div><p class="fname">Pravinkumar G. Vora School</p><p style="margin-top:8px" data-t="faddr">Run by Sai Kiran Charitable Trust. Mira Road (E), Thane 401 107, Maharashtra.</p></div>
+    <div><h3 data-t="fc">Contact</h3><p>022 2811 0819<br />022 2812 6375<br />pgvoraschool@gmail.com</p></div>
+    <div><h3 data-t="fl">Quick links</h3><p data-t="flinks">Admissions<br />Notices &amp; events<br />Parent login</p></div>
+  </div>
+  <p class="fine" data-t="fine">© 2026 Sai Kiran Charitable Trust. Privacy policy.</p>
+</div></footer>
+
+<script>
+  const q = new URLSearchParams(location.search);
+  const theme = q.get("theme") || "rec";
+  const lang = q.get("lang") || "en";
+  document.documentElement.dataset.theme = theme;
+  document.body.dataset.theme = theme;
+  if (theme === "c") {
+    document.querySelector("[data-t=h1]").dataset.t = "h1c";
+    document.querySelector("[data-t=h1c]").textContent = "Small school. Big dreams.";
+  }
+  // Draft translations for the preview only: to be checked by a native speaker (I18N-07).
+  const T = {
+    hi: { n1: "होम", n2: "हमारे बारे में", n3: "शिक्षा", n4: "सूचनाएँ और कार्यक्रम", n5: "प्रवेश", n6: "गैलरी", n7: "संपर्क", login: "अभिभावक लॉगिन", menu: "मेनू",
+      trust: "साई किरण चैरिटेबल ट्रस्ट", h1: "प्रवीणकुमार जी. वोरा स्कूल", motto: "ज्ञान ही सर्वोच्च शक्ति है", lead: "मीरा रोड (पूर्व) में महाराष्ट्र राज्य बोर्ड की पूर्व-प्राथमिक, प्राथमिक और माध्यमिक कक्षाएँ, कक्षा 10 तक।",
+      cta1: "प्रवेश 2027–28", cta2: "स्कूल देखने आइए", phototag: "यहाँ स्कूल की फ़ोटो", latest: "ताज़ा", tk1: "25 दिसंबर को क्रिसमस पर स्कूल बंद रहेगा", tk2: "30 दिसंबर को स्कूल हॉल में वार्षिक समारोह", tk3: "2027–28 के लिए प्रवेश शुरू",
+      q1: "प्रवेश", q1s: "प्रक्रिया, पात्रता और पूछताछ फ़ॉर्म", q2: "सूचनाएँ", q2s: "परीक्षा, छुट्टियाँ और परिपत्र", q3: "कार्यक्रम और फ़ोटो", q3s: "आने वाले कार्यक्रम और पुराने एल्बम", q4: "अभिभावक ऐप", q4s: "उपस्थिति, सूचनाएँ और परिणाम",
+      nb: "सूचना पट", all: "सभी सूचनाएँ", c1: "छुट्टी", nt1: "क्रिसमस की छुट्टी", nb1: "25 दिसंबर को स्कूल बंद रहेगा।", c2: "परीक्षा", nt2: "दूसरे सत्र की परीक्षा समय-सारणी", nb2: "कक्षा 1 से 10 की परीक्षाएँ 12 जनवरी से।", pdf: "समय-सारणी डाउनलोड करें (PDF)", c3: "प्रवेश", nt3: "2027–28 के लिए प्रवेश शुरू", nb3: "ऑनलाइन पूछें या स्कूल कार्यालय आइए।",
+      up: "आने वाले कार्यक्रम", cal: "कैलेंडर", e1: "वार्षिक समारोह", e1s: "शाम 5 बजे, स्कूल हॉल। गीत, नृत्य और पुरस्कार वितरण।", e2: "गणतंत्र दिवस", e2s: "सुबह 8 बजे, स्कूल मैदान। ध्वजारोहण और परेड।",
+      secs: "स्कूल के पहले दिन से एसएससी परीक्षा तक", secsp: "एक ही परिसर में तीन विभाग, महाराष्ट्र राज्य बोर्ड का पाठ्यक्रम।", s1: "पूर्व-प्राथमिक", s1r: "नर्सरी, जूनियर केजी और सीनियर केजी", s1p: "खेल, गीत और कहानियों से सीखना।", s2: "प्राथमिक", s2r: "कक्षा 1 से 4", s2p: "पढ़ना, लिखना और गिनती, कदम दर कदम।", s3: "माध्यमिक", s3r: "कक्षा 5 से 10", s3p: "एसएससी बोर्ड परीक्षा की तैयारी।",
+      admh: "प्रवेश 2027–28", admp: "आपके पहले सवाल से बच्चे के पहले दिन तक, चार कदम।", enq: "पूछताछ भेजें", st1: "पूछताछ", st1s: "ऑनलाइन फ़ॉर्म या मुलाक़ात", st2: "आवेदन", st2s: "फ़ॉर्म और दस्तावेज़", st3: "मुलाक़ात", st3s: "शिक्षकों से मिलें", st4: "पुष्टि", st4s: "फ़ीस और प्रवेश की तारीख",
+      faddr: "साई किरण चैरिटेबल ट्रस्ट द्वारा संचालित। मीरा रोड (पूर्व), ठाणे 401 107, महाराष्ट्र।", fc: "संपर्क", fl: "ज़रूरी लिंक", flinks: "प्रवेश<br>सूचनाएँ और कार्यक्रम<br>अभिभावक लॉगिन", fine: "© 2026 साई किरण चैरिटेबल ट्रस्ट। गोपनीयता नीति।" },
+    gu: { n1: "હોમ", n2: "અમારા વિશે", n3: "અભ્યાસ", n4: "સૂચનાઓ અને કાર્યક્રમો", n5: "પ્રવેશ", n6: "ગેલેરી", n7: "સંપર્ક", login: "વાલી લોગિન", menu: "મેનુ",
+      trust: "સાઈ કિરણ ચેરિટેબલ ટ્રસ્ટ", h1: "પ્રવીણકુમાર જી. વોરા સ્કૂલ", motto: "જ્ઞાન એ જ સર્વોચ્ચ શક્તિ છે", lead: "મીરા રોડ (પૂર્વ)માં મહારાષ્ટ્ર રાજ્ય બોર્ડના પૂર્વ-પ્રાથમિક, પ્રાથમિક અને માધ્યમિક વર્ગો, ધોરણ 10 સુધી.",
+      cta1: "પ્રવેશ 2027–28", cta2: "શાળાની મુલાકાત લો", phototag: "અહીં શાળાનો ફોટો", latest: "તાજા સમાચાર", tk1: "25 ડિસેમ્બરે નાતાલ નિમિત્તે શાળા બંધ રહેશે", tk2: "30 ડિસેમ્બરે શાળાના હોલમાં વાર્ષિક ઉત્સવ", tk3: "2027–28 માટે પ્રવેશ શરૂ",
+      q1: "પ્રવેશ", q1s: "પ્રક્રિયા, યોગ્યતા અને પૂછપરછ ફોર્મ", q2: "સૂચનાઓ", q2s: "પરીક્ષા, રજાઓ અને પરિપત્રો", q3: "કાર્યક્રમો અને ફોટા", q3s: "આવનારા કાર્યક્રમો અને જૂના આલ્બમ", q4: "વાલી એપ", q4s: "હાજરી, સૂચનાઓ અને પરિણામ",
+      nb: "સૂચના પાટિયું", all: "બધી સૂચનાઓ", c1: "રજા", nt1: "નાતાલની રજા", nb1: "25 ડિસેમ્બરે શાળા બંધ રહેશે.", c2: "પરીક્ષા", nt2: "બીજા સત્રની પરીક્ષાનું સમયપત્રક", nb2: "ધોરણ 1 થી 10ની પરીક્ષાઓ 12 જાન્યુઆરીથી.", pdf: "સમયપત્રક ડાઉનલોડ કરો (PDF)", c3: "પ્રવેશ", nt3: "2027–28 માટે પ્રવેશ શરૂ", nb3: "ઓનલાઇન પૂછો અથવા શાળાની ઓફિસે આવો.",
+      up: "આવનારા કાર્યક્રમો", cal: "કેલેન્ડર", e1: "વાર્ષિક ઉત્સવ", e1s: "સાંજે 5 વાગ્યે, શાળાનો હોલ. ગીત, નૃત્ય અને ઇનામ વિતરણ.", e2: "પ્રજાસત્તાક દિવસ", e2s: "સવારે 8 વાગ્યે, શાળાનું મેદાન. ધ્વજવંદન અને પરેડ.",
+      secs: "શાળાના પહેલા દિવસથી SSC પરીક્ષા સુધી", secsp: "એક જ કેમ્પસમાં ત્રણ વિભાગ, મહારાષ્ટ્ર રાજ્ય બોર્ડનો અભ્યાસક્રમ.", s1: "પૂર્વ-પ્રાથમિક", s1r: "નર્સરી, જુનિયર કેજી અને સિનિયર કેજી", s1p: "રમત, ગીતો અને વાર્તાઓથી શીખવું.", s2: "પ્રાથમિક", s2r: "ધોરણ 1 થી 4", s2p: "વાંચન, લેખન અને ગણતરી, ધીમે ધીમે.", s3: "માધ્યમિક", s3r: "ધોરણ 5 થી 10", s3p: "SSC બોર્ડ પરીક્ષાની તૈયારી.",
+      admh: "પ્રવેશ 2027–28", admp: "તમારા પહેલા પ્રશ્નથી બાળકના પહેલા દિવસ સુધી, ચાર પગલાં.", enq: "પૂછપરછ મોકલો", st1: "પૂછપરછ", st1s: "ઓનલાઇન ફોર્મ અથવા મુલાકાત", st2: "અરજી", st2s: "ફોર્મ અને દસ્તાવેજો", st3: "મુલાકાત", st3s: "શિક્ષકોને મળો", st4: "પુષ્ટિ", st4s: "ફી અને જોડાવાની તારીખ",
+      faddr: "સાઈ કિરણ ચેરિટેબલ ટ્રસ્ટ દ્વારા સંચાલિત. મીરા રોડ (પૂર્વ), થાણે 401 107, મહારાષ્ટ્ર.", fc: "સંપર્ક", fl: "ઉપયોગી લિંક", flinks: "પ્રવેશ<br>સૂચનાઓ અને કાર્યક્રમો<br>વાલી લોગિન", fine: "© 2026 સાઈ કિરણ ચેરિટેબલ ટ્રસ્ટ. ગોપનીયતા નીતિ." },
+  };
+  if (T[lang]) {
+    document.documentElement.lang = lang;
+    for (const el of document.querySelectorAll("[data-t]")) { const v = T[lang][el.dataset.t]; if (v) el.innerHTML = v; }
+  }
+  document.querySelector(`.langs [data-l=${lang}]`)?.setAttribute("aria-current", "true");
+</script>
+</body>
+</html>

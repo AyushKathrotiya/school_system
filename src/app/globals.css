@@ -29,6 +29,49 @@
   --shadow-card: 0 1px 2px rgb(30 36 51 / 0.04), 0 4px 16px rgb(30 36 51 / 0.06);
 }
 
+/* Website theme (D-026, docs/design/THEME.md): "School Blue". Public pages wrap their content in
+   <div class="site" data-site-theme="rec">; a, b, c are the other options shown to the school. */
+.site, [data-site-theme="rec"] {
+  --site-brand: #234e9a;
+  --site-deep: #16306a;
+  --site-sky: #5aa2d6;
+  --site-gold: #f3c744;
+  --site-gold-line: #c9a227;
+  --site-paper: #ffffff;
+  --site-tint: #f2f6fc;
+  --site-ink: #1e2433;
+  --site-muted: #5f6880;
+  --site-line: #dde4f0;
+  --site-head: "Lora", "Noto Serif Devanagari", "Noto Serif Gujarati", Georgia, serif;
+  --site-body: "Poppins", "Noto Sans Devanagari", "Noto Sans Gujarati", system-ui, sans-serif;
+  --site-r-sm: 10px;
+  --site-r-md: 14px;
+  --site-r-lg: 18px;
+}
+[data-site-theme="a"] {
+  --site-brand: #1b2f5e; --site-deep: #1b2f5e; --site-sky: #c9a227; --site-gold: #c9a227; --site-gold-line: #c9a227;
+  --site-paper: #fbf8f1; --site-tint: #f4efe2; --site-ink: #1f2430; --site-muted: #6a6556; --site-line: #e6dfcd;
+  --site-body: "Source Sans 3", "Noto Sans Devanagari", "Noto Sans Gujarati", system-ui, sans-serif;
+  --site-r-sm: 4px; --site-r-md: 6px; --site-r-lg: 8px;
+}
+[data-site-theme="b"] {
+  --site-brand: #178a55; --site-deep: #178a55; --site-sky: #8fd3ae; --site-gold: #ffc93c; --site-gold-line: #e6a800;
+  --site-paper: #f3fbf6; --site-tint: #e3f5ea; --site-ink: #18322a; --site-muted: #4f6b60; --site-line: #cfe9d9;
+  --site-head: var(--site-body);
+  --site-r-sm: 14px; --site-r-md: 22px; --site-r-lg: 22px;
+}
+[data-site-theme="c"] {
+  --site-brand: #8e1b3a; --site-deep: #8e1b3a; --site-sky: #ff6b4a; --site-gold: #ff6b4a; --site-gold-line: #ff6b4a;
+  --site-paper: #ffffff; --site-tint: #fbf3f4; --site-ink: #1d1416; --site-muted: #6e5d61; --site-line: #eedfe2;
+  --site-head: "Montserrat", "Noto Sans Devanagari", "Noto Sans Gujarati", system-ui, sans-serif;
+  --site-body: "DM Sans", "Noto Sans Devanagari", "Noto Sans Gujarati", system-ui, sans-serif;
+  --site-r-sm: 0px; --site-r-md: 0px; --site-r-lg: 0px;
+}
+.site { background: var(--site-paper); color: var(--site-ink); font-family: var(--site-body); }
+.site :is(h1, h2, h3) { font-family: var(--site-head); }
+/* The emblem's octagon (frames, icon chips, step numbers). */
+.octagon { clip-path: polygon(29.3% 0, 70.7% 0, 100% 29.3%, 100% 70.7%, 70.7% 100%, 29.3% 100%, 0 70.7%, 0 29.3%); }
+
 /* Gujarati text: Noto Sans Gujarati first (Poppins has no Gujarati glyphs). */
 :lang(gu) {
   --font-sans: "Noto Sans Gujarati", "Poppins", system-ui, sans-serif;

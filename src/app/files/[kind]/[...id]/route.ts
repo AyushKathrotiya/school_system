@@ -16,6 +16,7 @@ import { getCurrentUser } from "@/lib/auth/session";
 import { withUser, type UserContext } from "@/lib/db";
 import { getFile } from "@/lib/storage";
 import { receiptPdf } from "@/lib/services/fees";
+import { env } from "@/lib/env";
 import { feeCollectionXlsx, monthlyRegisterXlsx, studentAttendancePdf } from "@/lib/services/reports";
 import { ServiceError } from "@/lib/services/common";
 
@@ -61,6 +62,7 @@ async function handle(user: UserContext, kind: string, id: string[], url: URL): 
       return stored(user, kind === "photo" ? p?.f : p?.t, `${id[0]}.jpg`);
     }
     case "receipt": {
+      if (!env.FEES_ENABLED) return new Response("Not found", { status: 404 });
       const r = await receiptPdf(user, id[0]);
       return send(r.pdf, "application/pdf", r.fileName);
     }
@@ -73,6 +75,7 @@ async function handle(user: UserContext, kind: string, id: string[], url: URL): 
       return send(r.data, XLSX, r.fileName, false);
     }
     case "fees-export": {
+      if (!env.FEES_ENABLED) return new Response("Not found", { status: 404 });
       const r = await feeCollectionXlsx(user);
       return send(r.data, XLSX, r.fileName, false);
     }

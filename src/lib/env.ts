@@ -19,6 +19,8 @@ const schema = z.object({
   RAZORPAY_KEY_ID: z.string().default(""),
   RAZORPAY_KEY_SECRET: z.string().default(""),
   RAZORPAY_WEBHOOK_SECRET: z.string().default(""),
+  /** Fees module on hold (D-025): "true" turns on reminders, receipts, exports and the payment webhook. */
+  FEES_ENABLED: z.enum(["true", "false"]).default("false").transform((v) => v === "true"),
   /** nightly database backups (D-024) */
   BACKUP_KEEP_DAILY: z.coerce.number().default(30),
   BACKUP_KEEP_MONTHLY: z.coerce.number().default(12),

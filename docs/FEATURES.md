@@ -11,6 +11,7 @@ the school's six requirements (R1–R6), and the basics every school management 
 | `- [ ] 🔨` | In progress |
 | `- [ ] 🟡` | Built, still being verified |
 | `- [x] ✅` | **Done:** built, covered by tests and checked in the running app |
+| `⏸` in a heading | **On hold** by Ayush: no work until resumed |
 
 > **Rule change (Ayush, 2026-12-10):** "Do whatever you feel best, don't ask my approval." Claude now ticks a
 > feature itself once it is built, tested and checked in the app. Ayush can still reopen any item.
@@ -34,7 +35,7 @@ When a feature is done, add the date: `- [x] ✅ ATT-03 … (done 2027-01-12)`.
 | 4. Parent notifications | 10 | 0 | 1 | 16 |
 | 5. Notices & circulars | 0 | 9 | 1 | 12 |
 | 6. Events & photo albums | 0 | 9 | 1 | 12 |
-| 7. Online fee payment | 3 | 10 | 2 | 20 |
+| 7. Online fee payment ⏸ on hold | 3 | 10 | 2 | 20 |
 | 8. Exam results (PDF) | 1 | 4 | 0 | 10 |
 | 9. Student profiles | 0 | 3 | 0 | 10 |
 | 10. Study materials & homework | 0 | 7 | 1 | 12 |
@@ -172,7 +173,8 @@ When a feature is done, add the date: `- [x] ✅ ATT-03 … (done 2027-01-12)`.
 - [ ] EVT-11 **SHOULD** Event visible only to targeted classes (e.g. Class 5 trip)
 - [ ] 🔨 EVT-12 **SHOULD** Delete/replace photos; reorder; set cover _(set cover and delete done; reorder pending)_
 
-## 7. Online fee payment [R5]
+## 7. Online fee payment [R5] ⏸ ON HOLD (Ayush, 2026-12-11, D-025)
+> Built so far stays in the code, tested but switched off. No further work until Ayush resumes it.
 - [ ] FEE-00 **[R5]** **Investigate current fee-payment problems** with the office and write down design decisions
 - [ ] 🟡 FEE-01 **[R5]** Fee structures per class & academic year (terms / installments, due dates) _(backend + tests done; screen pending)_
 - [ ] 🟡 FEE-02 **[R5]** Generate invoices per student; concessions / discounts / sibling discount _(invoices per student done; concessions wait for FEE-00)_

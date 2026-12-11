@@ -28,7 +28,7 @@
 | Product 1 | **Digital Attendance & School Management System** (Proposal 1) |
 | Product 2 | **Official School Website** (Proposal 2) |
 | Status | Proposal sent, first in-person meeting done, school shared requirements. Development starting. |
-| Priority order | 1) Attendance + parent notifications → 2) other system features → 3) website (website can run in parallel) |
+| Priority order | 1) Attendance + parent notifications → 2) other system features → 3) website (website can run in parallel). **Fees/payments on hold** (Ayush, 2026-12-11, D-025). |
 
 ---
 

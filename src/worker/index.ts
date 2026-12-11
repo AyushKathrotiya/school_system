@@ -44,15 +44,17 @@ const worker = new Worker(
       case "alerts.material":
         return log(job.name, await materialAlerts(systemDb, (job.data as NotificationJobs["alerts.material"]).materialId));
       case "alerts.fee_paid":
+        if (!env.FEES_ENABLED) return log(job.name, { skipped: "fees on hold" });
         return log(job.name, await feePaidAlerts(systemDb, (job.data as NotificationJobs["alerts.fee_paid"]).invoiceId));
       case "alerts.fee_reminder": {
+        if (!env.FEES_ENABLED) return log(job.name, { skipped: "fees on hold" });
         const d = job.data as NotificationJobs["alerts.fee_reminder"];
         return log(job.name, await feeReminderAlerts(systemDb, d.invoiceIds, d.stamp));
       }
       case "cron.hourly":
         return log(job.name, { events: await eventReminders(systemDb), notices: await runScheduledNotices(systemDb) });
       case "cron.daily":
-        return log(job.name, { fees: await dueFeeReminders(systemDb), backup: await runBackup() });
+        return log(job.name, { fees: env.FEES_ENABLED ? await dueFeeReminders(systemDb) : "on hold", backup: await runBackup() });
       default:
         throw new Error(`Unknown job ${job.name}`);
     }

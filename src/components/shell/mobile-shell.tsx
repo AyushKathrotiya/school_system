@@ -19,16 +19,16 @@ export function MobileShell({ user, children, hideTabs }: { user: CurrentUser; c
   );
 }
 
-/** Navy header block from the mockups. */
+/** Home-screen header: deep signboard blue with the notebook ruling and gold edge, like the website hero. */
 export function ScreenHeader({ children }: { children: React.ReactNode }) {
   return (
-    <header className="rounded-b-[28px] bg-gradient-to-br from-primary to-primary-dark px-5 pb-16 pt-8 text-white">
+    <header className="sb-header px-5 pb-16 pt-8 [&_h1]:font-head [&_h1]:tracking-normal">
       {children}
     </header>
   );
 }
 
-/** Simple white header with back link and title for inner screens. */
+/** Inner screens: white bar like the website's navigation, title in the heading font. */
 export function SubHeader({ title, subtitle, back }: { title: string; subtitle?: string; back?: { href: string; label: string } }) {
   return (
     <header className="sticky top-0 z-10 border-b border-line bg-white/95 px-4 pb-3 pt-4 backdrop-blur">
@@ -37,7 +37,7 @@ export function SubHeader({ title, subtitle, back }: { title: string; subtitle?:
           ‹ {back.label}
         </a>
       )}
-      <h1 className="text-lg font-bold text-primary">{title}</h1>
+      <h1 className="font-head text-xl font-bold text-primary-dark">{title}</h1>
       {subtitle && <p className="text-xs text-muted">{subtitle}</p>}
     </header>
   );

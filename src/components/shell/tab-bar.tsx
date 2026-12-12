@@ -29,7 +29,10 @@ export function TabBar({ base, labels }: { base: string; labels: Record<TabKey, 
               <Link
                 href={href}
                 aria-current={on ? "page" : undefined}
-                className={cn("flex flex-col items-center gap-0.5 py-2 text-[11px] font-medium", on ? "text-primary" : "text-muted")}
+                className={cn(
+                  "relative flex flex-col items-center gap-0.5 py-2 text-[11px] font-medium",
+                  on ? "font-semibold text-primary-dark before:absolute before:top-0 before:h-[3px] before:w-7 before:rounded-b before:bg-gold" : "text-muted",
+                )}
               >
                 <Icon className="h-6 w-6" />
                 <span className="max-w-full truncate px-1">{labels[key]}</span>

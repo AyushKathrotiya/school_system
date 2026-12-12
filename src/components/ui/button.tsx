@@ -2,10 +2,12 @@ import type { ButtonHTMLAttributes } from "react";
 import Link from "next/link";
 import { cn } from "./cn";
 
-type Variant = "primary" | "secondary" | "ghost" | "danger";
+type Variant = "primary" | "gold" | "secondary" | "ghost" | "danger";
 const styles: Record<Variant, string> = {
   primary: "bg-primary text-white hover:bg-primary-dark disabled:bg-primary/50",
-  secondary: "bg-soft text-primary hover:bg-[#dde7f7]",
+  /** on deep-blue headers, like the website hero buttons */
+  gold: "bg-gold text-primary-dark hover:brightness-95 disabled:opacity-60",
+  secondary: "bg-soft text-primary hover:bg-line",
   ghost: "bg-transparent text-primary hover:bg-soft",
   danger: "bg-danger text-white hover:brightness-95",
 };

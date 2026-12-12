@@ -4,8 +4,8 @@ type Tone = "success" | "danger" | "warn" | "neutral" | "primary";
 const tones: Record<Tone, string> = {
   success: "bg-success-soft text-success",
   danger: "bg-danger-soft text-danger",
-  warn: "bg-warn-soft text-[#9a7400]",
-  neutral: "bg-[#eef1f6] text-muted",
+  warn: "bg-warn-soft text-warn-ink",
+  neutral: "bg-soft text-muted",
   primary: "bg-soft text-primary",
 };
 

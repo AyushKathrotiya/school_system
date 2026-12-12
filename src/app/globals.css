@@ -1,84 +1,89 @@
 @import "tailwindcss";
 
-/* Design tokens: CLAUDE.md §5 (school system). */
-@theme {
-  --color-primary: #234e9a;
-  --color-primary-dark: #1a3b78;
-  --color-accent: #3a7be0;
-  --color-gold: #f3c744;
-  --color-bg: #f4f6fa;
-  --color-soft: #eaf0fa;
-  --color-ink: #1e2433;
-  --color-muted: #6b7385;
-  --color-line: #e3e8f1;
-  --color-success: #1f9d5c;
-  --color-success-soft: #e6f6ee;
-  --color-danger: #e5484d;
-  --color-danger-soft: #fdecec;
-  --color-warn-soft: #fdf6dc;
-  --color-house-red: #e5484d;
-  --color-house-blue: #2f6fe0;
-  --color-house-green: #1f9d5c;
-  --color-house-yellow: #e9b308;
-
-  --radius-card: 16px;
-  --radius-btn: 14px;
-
-  --font-sans: "Poppins", "Noto Sans Devanagari", "Noto Sans Gujarati", system-ui, sans-serif;
-
-  --shadow-card: 0 1px 2px rgb(30 36 51 / 0.04), 0 4px 16px rgb(30 36 51 / 0.06);
+/*
+ * ONE theme for the app and the website: "School Blue" (D-026, docs/design/THEME.md).
+ * The website (built later, as a separate static project) gets its own copy of these --sb-* values,
+ * with a test that fails if the two copies differ. Do not add colours elsewhere: the app reads
+ * these through Tailwind (bg-primary, text-muted, font-head, ...).
+ */
+:root {
+  /* Brand, from the school's signboard and emblem */
+  --sb-brand: #234e9a;      /* royal blue: buttons, links, active states */
+  --sb-deep: #16306a;       /* signboard blue: headers, hero, top bar */
+  --sb-sky: #5aa2d6;        /* emblem outline: decoration only */
+  --sb-gold: #f3c744;       /* buttons and highlights on deep blue (navy text) */
+  --sb-gold-line: #c9a227;  /* gold on white: thin rules and small marks only */
+  /* Surfaces and text */
+  --sb-paper: #ffffff;
+  --sb-tint: #f2f6fc;       /* page background */
+  --sb-soft: #e6eefa;       /* chips, quiet buttons */
+  --sb-ink: #1e2433;
+  --sb-muted: #5f6880;
+  --sb-line: #dde4f0;
+  /* Status and houses */
+  --sb-ok: #1f9d5c; --sb-ok-soft: #e6f6ee;
+  --sb-bad: #e5484d; --sb-bad-soft: #fdecec;
+  --sb-warn-soft: #fdf6dc; --sb-warn-ink: #7a5a00;
+  --sb-house-red: #e5484d; --sb-house-blue: #2f6fe0; --sb-house-green: #1f9d5c; --sb-house-yellow: #e9b308;
+  /* Type: Lora for headings, Poppins for text; Noto for Hindi and Gujarati */
+  --sb-head: "Lora", "Noto Serif Devanagari", "Noto Serif Gujarati", Georgia, serif;
+  --sb-body: "Poppins", "Noto Sans Devanagari", "Noto Sans Gujarati", system-ui, sans-serif;
+  /* Shape */
+  --sb-r-sm: 10px; --sb-r-md: 14px; --sb-r-lg: 18px;
+  --sb-shadow: 0 1px 2px rgb(22 48 106 / 0.06), 0 6px 18px rgb(22 48 106 / 0.07);
+  /* Faint notebook ruling from the logo, used on deep-blue headers */
+  --sb-ruling: repeating-linear-gradient(to bottom, transparent 0 27px, rgb(90 162 214 / 0.16) 27px 28px);
 }
 
-/* Website theme (D-026, docs/design/THEME.md): "School Blue". Public pages wrap their content in
-   <div class="site" data-site-theme="rec">; a, b, c are the other options shown to the school. */
-.site, [data-site-theme="rec"] {
-  --site-brand: #234e9a;
-  --site-deep: #16306a;
-  --site-sky: #5aa2d6;
-  --site-gold: #f3c744;
-  --site-gold-line: #c9a227;
-  --site-paper: #ffffff;
-  --site-tint: #f2f6fc;
-  --site-ink: #1e2433;
-  --site-muted: #5f6880;
-  --site-line: #dde4f0;
-  --site-head: "Lora", "Noto Serif Devanagari", "Noto Serif Gujarati", Georgia, serif;
-  --site-body: "Poppins", "Noto Sans Devanagari", "Noto Sans Gujarati", system-ui, sans-serif;
-  --site-r-sm: 10px;
-  --site-r-md: 14px;
-  --site-r-lg: 18px;
+/* Tailwind names for the app (they point at the tokens above). */
+@theme inline {
+  --color-primary: var(--sb-brand);
+  --color-primary-dark: var(--sb-deep);
+  --color-accent: var(--sb-brand);
+  --color-sky: var(--sb-sky);
+  --color-gold: var(--sb-gold);
+  --color-gold-line: var(--sb-gold-line);
+  --color-bg: var(--sb-tint);
+  --color-soft: var(--sb-soft);
+  --color-ink: var(--sb-ink);
+  --color-muted: var(--sb-muted);
+  --color-line: var(--sb-line);
+  --color-success: var(--sb-ok);
+  --color-success-soft: var(--sb-ok-soft);
+  --color-danger: var(--sb-bad);
+  --color-danger-soft: var(--sb-bad-soft);
+  --color-warn-soft: var(--sb-warn-soft);
+  --color-warn-ink: var(--sb-warn-ink);
+  --color-house-red: var(--sb-house-red);
+  --color-house-blue: var(--sb-house-blue);
+  --color-house-green: var(--sb-house-green);
+  --color-house-yellow: var(--sb-house-yellow);
+
+  --radius-card: var(--sb-r-md);
+  --radius-btn: var(--sb-r-md);
+  --radius-panel: var(--sb-r-lg);
+
+  --font-sans: var(--sb-body);
+  --font-head: var(--sb-head);
+
+  --shadow-card: var(--sb-shadow);
 }
-[data-site-theme="a"] {
-  --site-brand: #1b2f5e; --site-deep: #1b2f5e; --site-sky: #c9a227; --site-gold: #c9a227; --site-gold-line: #c9a227;
-  --site-paper: #fbf8f1; --site-tint: #f4efe2; --site-ink: #1f2430; --site-muted: #6a6556; --site-line: #e6dfcd;
-  --site-body: "Source Sans 3", "Noto Sans Devanagari", "Noto Sans Gujarati", system-ui, sans-serif;
-  --site-r-sm: 4px; --site-r-md: 6px; --site-r-lg: 8px;
-}
-[data-site-theme="b"] {
-  --site-brand: #178a55; --site-deep: #178a55; --site-sky: #8fd3ae; --site-gold: #ffc93c; --site-gold-line: #e6a800;
-  --site-paper: #f3fbf6; --site-tint: #e3f5ea; --site-ink: #18322a; --site-muted: #4f6b60; --site-line: #cfe9d9;
-  --site-head: var(--site-body);
-  --site-r-sm: 14px; --site-r-md: 22px; --site-r-lg: 22px;
-}
-[data-site-theme="c"] {
-  --site-brand: #8e1b3a; --site-deep: #8e1b3a; --site-sky: #ff6b4a; --site-gold: #ff6b4a; --site-gold-line: #ff6b4a;
-  --site-paper: #ffffff; --site-tint: #fbf3f4; --site-ink: #1d1416; --site-muted: #6e5d61; --site-line: #eedfe2;
-  --site-head: "Montserrat", "Noto Sans Devanagari", "Noto Sans Gujarati", system-ui, sans-serif;
-  --site-body: "DM Sans", "Noto Sans Devanagari", "Noto Sans Gujarati", system-ui, sans-serif;
-  --site-r-sm: 0px; --site-r-md: 0px; --site-r-lg: 0px;
-}
-.site { background: var(--site-paper); color: var(--site-ink); font-family: var(--site-body); }
-.site :is(h1, h2, h3) { font-family: var(--site-head); }
-/* The emblem's octagon (frames, icon chips, step numbers). */
+
+/* The emblem's octagon: avatars, icon chips, step numbers, photo frames (app and website). */
 .octagon { clip-path: polygon(29.3% 0, 70.7% 0, 100% 29.3%, 100% 70.7%, 70.7% 100%, 29.3% 100%, 0 70.7%, 0 29.3%); }
+
+/* Deep signboard-blue header with the notebook ruling and a gold edge (app home screens, website hero). */
+.sb-header { background-color: var(--sb-deep); background-image: var(--sb-ruling); color: #fff; border-bottom: 3px solid var(--sb-gold); }
 
 /* Gujarati text: Noto Sans Gujarati first (Poppins has no Gujarati glyphs). */
 :lang(gu) {
-  --font-sans: "Noto Sans Gujarati", "Poppins", system-ui, sans-serif;
+  --sb-body: "Noto Sans Gujarati", "Poppins", system-ui, sans-serif;
+  --sb-head: "Noto Serif Gujarati", "Lora", Georgia, serif;
 }
 /* Hindi: Poppins has Devanagari, but Noto reads better at small sizes. */
 :lang(hi) {
-  --font-sans: "Noto Sans Devanagari", "Poppins", system-ui, sans-serif;
+  --sb-body: "Noto Sans Devanagari", "Poppins", system-ui, sans-serif;
+  --sb-head: "Noto Serif Devanagari", "Lora", Georgia, serif;
 }
 
 html {
@@ -89,7 +94,7 @@ html {
 body {
   background: var(--color-bg);
   color: var(--color-ink);
-  font-family: var(--font-sans);
+  font-family: var(--sb-body);
 }
 
 /* Bottom safe area on phones with a home indicator. */
@@ -108,7 +113,7 @@ body {
 
 /* ---------- Office management screens: deliberately plain HTML (backend-first, see D-012) ---------- */
 .office { font-size: 14px; }
-.office h1 { font-size: 1.35rem; font-weight: 700; color: var(--color-primary); margin-bottom: 0.75rem; }
+.office h1 { font-family: var(--sb-head); font-size: 1.45rem; font-weight: 700; color: var(--sb-deep); margin-bottom: 0.75rem; }
 .office h2 { font-size: 1.05rem; font-weight: 600; margin: 1.25rem 0 0.5rem; }
 .office a:not(.btn) { color: var(--color-primary); text-decoration: underline; }
 .office table { width: 100%; border-collapse: collapse; background: white; }

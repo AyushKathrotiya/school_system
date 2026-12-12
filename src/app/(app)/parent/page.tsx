@@ -44,7 +44,7 @@ async function ParentHome() {
           const house = asHouse(c.house);
           const s = c.today?.status;
           const tone =
-            s === "present" ? "bg-success-soft text-success" : s === "absent" ? "bg-danger-soft text-danger" : s ? "bg-warn-soft text-[#8a6a00]" : "bg-[#eef1f6] text-muted";
+            s === "present" ? "bg-success-soft text-success" : s === "absent" ? "bg-danger-soft text-danger" : s ? "bg-warn-soft text-warn-ink" : "bg-soft text-muted";
           const label = !c.today
             ? t("notMarked")
             : s === "present"

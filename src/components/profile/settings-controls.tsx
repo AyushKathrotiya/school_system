@@ -50,7 +50,7 @@ export function PrefToggle({ name, label, initial }: { name: "notifyAttendance" 
           setOn(next);
           start(() => setNotificationPrefsAction({ [name]: next }));
         }}
-        className={cn("relative h-7 w-12 rounded-full transition", on ? "bg-success" : "bg-[#cfd6e3]")}
+        className={cn("relative h-7 w-12 rounded-full transition", on ? "bg-success" : "bg-muted/40")}
       >
         <span className={cn("absolute top-0.5 h-6 w-6 rounded-full bg-white shadow transition-all", on ? "left-[22px]" : "left-0.5")} />
       </button>

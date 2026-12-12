@@ -51,7 +51,7 @@ async function Content({ searchParams }: { searchParams: Promise<Record<string, 
           <span className="animate-pop flex h-20 w-20 items-center justify-center rounded-full bg-success-soft text-success">
             <IconCheck className="h-10 w-10" />
           </span>
-          <h1 className="mt-4 text-2xl font-bold text-primary">{t("title")}</h1>
+          <h1 className="mt-4 font-head text-2xl font-bold text-primary-dark">{t("title")}</h1>
           <p className="mt-1 text-sm text-muted">
             {updated || !s.durationSeconds
               ? t("subtitleUpdated", { name: s.className, date })
@@ -66,7 +66,7 @@ async function Content({ searchParams }: { searchParams: Promise<Record<string, 
               {s.present} / {s.total}
             </span>
           </div>
-          <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-[#e8edf5]">
+          <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-soft">
             <div className="h-full rounded-full bg-success" style={{ width: `${pct}%` }} />
           </div>
         </Card>
@@ -97,7 +97,7 @@ async function Content({ searchParams }: { searchParams: Promise<Record<string, 
           </ul>
         </Card>
 
-        <div className="mt-3 flex items-start gap-3 rounded-[var(--radius-card)] bg-warn-soft p-4 text-sm text-[#6b5200]">
+        <div className="mt-3 flex items-start gap-3 rounded-[var(--radius-card)] bg-warn-soft p-4 text-sm text-warn-ink">
           <IconBell className="mt-0.5 h-5 w-5 shrink-0" />
           <p>{s.notifyMode === "all" ? t("notifiedAll") : t("notifiedAbsent")}</p>
         </div>

@@ -206,32 +206,31 @@ Three website looks were mocked up for the school:
 - **Option B, Bright & Friendly:** green `#178A55` + yellow `#FFC93C` on mint `#F3FBF6`; Poppins; rounded corners (22px), playful blobs, illustration hero.
 - **Option C, Modern Minimal:** maroon `#8E1B3A` + coral `#FF6B4A` on white; Montserrat headings + DM Sans body; big bold typography ("Small school. Big dreams.").
 
-**Chosen by Ayush (D-026, 2026-12-12): "School Blue"**, Option A rebuilt on the school's own signboard and logo colours, sharing the app's blue. See `docs/design/THEME.md`; preview `docs/design/website-themes.html`. The tokens (`[data-site-theme]` in `src/app/globals.css`) keep A/B/C switchable if the school prefers another.
+**Chosen by Ayush (D-026, 2026-12-12): "School Blue", for the website AND the app (one theme, kept the same).** Option A rebuilt on the school's own signboard and logo colours. See §5 and `docs/design/THEME.md`. A, B and C were removed from the code.
 
 ---
 
-## 5. Design system for the school system (Product 1)
+## 5. Design system (app and website share ONE theme)
 
-Matches the proposal documents and app mockups already shown to the school.
+**Rule (Ayush, 2026-12-12): the app and the website use the same theme, "School Blue", and must stay the same.**
+All tokens live once in `src/app/globals.css` (`--sb-*`); see `docs/design/THEME.md` for the rules. The blues
+and gold continue the mock-ups shown to the school; headings moved to Lora to match the website.
 
 | Token | Value |
 | --- | --- |
-| Primary (navy) | `#234E9A` |
-| Primary dark | `#1A3B78` |
-| Accent blue | `#3A7BE0` |
-| Accent yellow | `#F3C744` |
-| Background | `#F4F6FA` |
-| Soft blue | `#EAF0FA` |
-| Ink (text) | `#1E2433` |
-| Muted text | `#6B7385` |
+| Brand blue (primary) | `#234E9A` |
+| Deep blue (headers, hero) | `#16306A` |
+| Sky blue (decoration) | `#5AA2D6` |
+| Gold (buttons on deep blue) / gold line | `#F3C744` / `#C9A227` |
+| Background tint / paper | `#F2F6FC` / `#FFFFFF` |
+| Soft blue | `#E6EEFA` |
+| Ink / muted text | `#1E2433` / `#5F6880` |
+| Line | `#DDE4F0` |
 | Success / Present | `#1F9D5C` |
 | Danger / Absent | `#E5484D` |
-| House Red | `#E5484D` |
-| House Blue | `#2F6FE0` |
-| House Green | `#1F9D5C` |
-| House Yellow | `#E9B308` |
-| Font | **Poppins** (400/500/700) + Noto Sans Devanagari / Noto Sans Gujarati for Indian scripts |
-| Radius | cards 16px, buttons 14px, pills fully rounded |
+| Houses | Red `#E5484D`, Blue `#2F6FE0`, Green `#1F9D5C`, Yellow `#E9B308` |
+| Fonts | **Lora** headings, **Poppins** text; Noto Serif / Noto Sans Devanagari and Gujarati for Hindi and Gujarati |
+| Radius | 10 / 14 / 18 px; pills fully rounded; avatars and icon chips use the emblem's octagon |
 
 Mobile app bottom tab bar: **Home, Attendance, Materials, Notices, Profile**.
 
@@ -364,7 +363,7 @@ Timeline estimates shared with the school (keep realistic, add buffer):
 ### Development checklist for Claude Code
 - [x] Confirm stack (Next.js + Tailwind + PostgreSQL + Redis; no Supabase)
 - [x] Scaffold project + docker-compose (Postgres, Redis, MinIO)
-- [ ] Design tokens (section 5) and base UI components (cards, pills, house badges, avatar initials, tab bar)
+- [x] Design tokens (section 5, shared with the website) and base UI components (cards, pills, house badges, avatar initials, tab bar)
 - [ ] i18n setup (en/hi/gu) with language switch persisted per user
 - [ ] Auth: password login (mobile + password for parents/teachers, email/mobile + password for admin), one-time setup codes (D-015), forgot-password requests, role assignment
 - [ ] DB migrations + RLS policies + seed data (section 5 dummy data)
@@ -455,5 +454,5 @@ Timetable, transport/GPS tracking, library, staff payroll/HR, biometric/RFID att
 9. Should students get their own logins?
 10. Contact-teacher method: in-app message, WhatsApp link, or phone call only?
 11. Photo consent policy for showing students on the public website.
-12. ~~Which website theme?~~ School Blue, chosen by Ayush 2026-12-12 (D-026). App look: being chosen (preview artifact "App theme options").
+12. ~~Which website theme?~~ School Blue for website and app, chosen by Ayush 2026-12-12 (D-026).
 13. Domain name preference and who holds the accounts (school's name).

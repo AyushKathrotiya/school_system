@@ -24,12 +24,12 @@ export default async function LoginPage() {
       <LanguageSwitch current={locale} labels={{ en: "English", hi: "हिंदी", gu: "ગુજરાતી" }} />
       <div className="mt-6 flex flex-col items-center text-center">
         <SchoolLogo width={180} />
-        <h1 className="mt-3 text-xl font-bold text-primary">{tc("schoolName")}</h1>
+        <h1 className="mt-3 font-head text-2xl font-bold text-primary-dark">{tc("schoolName")}</h1>
         <p className="mt-0.5 text-xs text-muted">{tc("trust")}</p>
       </div>
 
       <div className="mt-6 rounded-[var(--radius-card)] bg-white p-5 shadow-[var(--shadow-card)]">
-        <h2 className="text-lg font-semibold">{t("title")}</h2>
+        <h2 className="font-head text-xl font-bold">{t("title")}</h2>
         <p className="mb-4 text-sm text-muted">{t("subtitle")}</p>
         <LoginForm
           labels={{

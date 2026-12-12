@@ -1,7 +1,7 @@
 import { cn } from "./cn";
 
 export function Skeleton({ className }: { className?: string }) {
-  return <div className={cn("animate-pulse rounded-xl bg-[#e6eaf2]", className)} />;
+  return <div className={cn("animate-pulse rounded-xl bg-soft", className)} />;
 }
 
 /** Generic mobile screen placeholder shown while a page loads on slow data. */

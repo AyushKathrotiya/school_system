@@ -76,7 +76,7 @@ async function Content() {
               <span className="w-24 shrink-0 whitespace-nowrap font-semibold">
                 {tc("classLabel", { name: `${r.grade}-${r.section}` })}
               </span>
-              <div className="h-2 flex-1 overflow-hidden rounded-full bg-[#e8edf5]">
+              <div className="h-2 flex-1 overflow-hidden rounded-full bg-soft">
                 <div
                   className="h-full rounded-full bg-success"
                   style={{ width: r.markedAt ? `${pct}%` : "0%" }}

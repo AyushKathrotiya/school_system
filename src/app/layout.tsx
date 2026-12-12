@@ -7,6 +7,10 @@ import "@fontsource/noto-sans-devanagari/400.css";
 import "@fontsource/noto-sans-devanagari/600.css";
 import "@fontsource/noto-sans-gujarati/400.css";
 import "@fontsource/noto-sans-gujarati/600.css";
+import "@fontsource/lora/600.css";
+import "@fontsource/lora/700.css";
+import "@fontsource/noto-serif-devanagari/600.css";
+import "@fontsource/noto-serif-gujarati/600.css";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -18,7 +22,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#234E9A",
+  themeColor: "#16306A", // School Blue deep (globals.css --sb-deep)
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",

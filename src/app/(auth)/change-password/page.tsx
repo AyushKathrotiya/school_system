@@ -14,7 +14,7 @@ export default async function ChangePasswordPage() {
     <div lang={user.preferredLanguage}>
       <div className="flex flex-col items-center text-center">
         <SchoolBadge size={56} />
-        <h1 className="mt-4 text-xl font-bold text-primary">
+        <h1 className="mt-4 font-head text-2xl font-bold text-primary-dark">
           {forced ? t("title") : t("titleVoluntary")}
         </h1>
         {forced && <p className="mt-1 text-sm text-muted">{t("subtitle")}</p>}

@@ -12,7 +12,7 @@ const houseSoft: Record<HouseColor, string> = {
   red: "bg-danger-soft text-house-red",
   blue: "bg-soft text-house-blue",
   green: "bg-success-soft text-house-green",
-  yellow: "bg-warn-soft text-[#9a7400]",
+  yellow: "bg-warn-soft text-warn-ink",
 };
 
 export function asHouse(color: string | null | undefined): HouseColor | null {

@@ -80,7 +80,7 @@ export function MarkAttendance({
         <Link href="/teacher" className="inline-flex items-center text-sm font-medium text-accent">
           <IconChevronLeft className="h-4 w-4" /> {labels.back}
         </Link>
-        <h1 className="mt-0.5 text-lg font-bold text-primary">{labels.title}</h1>
+        <h1 className="mt-0.5 font-head text-xl font-bold text-primary-dark">{labels.title}</h1>
         <p className="text-xs text-muted">{labels.subtitle}</p>
         <div className="mt-3 grid grid-cols-3 gap-2 text-center">
           <Counter value={counts.present} label={labels.present} className="bg-success-soft text-success" />
@@ -91,7 +91,7 @@ export function MarkAttendance({
 
       <div className="flex-1 px-3 pb-28 pt-2">
         {closedMessage ? (
-          <p className="m-2 rounded-xl bg-warn-soft px-4 py-3 text-sm text-[#7a5d00]">{closedMessage}</p>
+          <p className="m-2 rounded-xl bg-warn-soft px-4 py-3 text-sm text-warn-ink">{closedMessage}</p>
         ) : (
           <p className="px-2 py-1.5 text-xs text-muted">{alreadyMarked ?? labels.hint}</p>
         )}

@@ -13,7 +13,7 @@ export function Card({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
 export function SectionTitle({ children, action }: { children: React.ReactNode; action?: React.ReactNode }) {
   return (
     <div className="mb-2 mt-5 flex items-center justify-between px-1">
-      <h2 className="text-[15px] font-semibold text-ink">{children}</h2>
+      <h2 className="font-head text-[17px] font-bold text-ink">{children}</h2>
       {action}
     </div>
   );

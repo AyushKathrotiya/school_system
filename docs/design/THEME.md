@@ -1,19 +1,32 @@
 # UI theme (D-026)
 
-**Website: "School Blue", chosen by Ayush on 2026-12-12. App look: being chosen.** It is Option A (Classic Trust) rebuilt on the
+**One theme for the app and the website: "School Blue".** Chosen by Ayush on 2026-12-12, who asked that
+the app and website use the same theme and stay that way. It is Option A (Classic Trust) rebuilt on the
 school's own colours: the royal blue of the signboard, the sky blue of the emblem's octagon and the gold of
-the crayon in the logo. The app keeps the design that was shown to the school (§5 of the brief); the website
-uses the same blues and gold, with a serif for headings.
+the crayon in the logo.
 
-Preview: open `docs/design/website-themes.html` from the repo (`?theme=rec|a|b|c`, `&lang=hi|gu`).
-Screenshots: `docs/design/shots/` (`comparison-board.png` has all four side by side).
+**Single source:** every colour, font, radius and shadow is defined once, in the `:root` block at the top of
+`src/app/globals.css` (`--sb-*`). The app uses them through Tailwind names (`bg-primary`, `text-muted`,
+`font-head`, `rounded-[var(--radius-card)]`). The website is a **separate static project** (Ayush, 2026-12-12:
+the app is dynamic, the website static; same client and users, separate projects) with its own copy of the
+same `--sb-*` values (website built after the app; it will get a test that fails if the two copies differ). Rules that keep them the same:
+- No hex colours in components: add a token to `globals.css` if one is missing.
+- Headings use `font-head` (Lora; Noto Serif for Hindi/Gujarati), text uses Poppins (Noto Sans).
+- Home screens and the website hero use `.sb-header` (deep blue, notebook ruling, gold edge); inner screens and
+  the website navigation are white with deep-blue titles.
+- Avatars, icon chips and step numbers use `.octagon`, the emblem's shape.
+- Main buttons are royal blue on white and gold (with deep-blue text) on deep blue, on both products.
+
+Previews (claude.ai, private to Ayush): "Website theme options" and "App theme options".
+The repo copy `docs/design/website-themes.html` and `docs/design/shots/` keep the original comparison.
+Options A, B and C were removed from the code on 2026-12-12.
 
 ## Why School Blue
 
 | | School Blue (chosen) | A Classic Trust | B Bright & Friendly | C Modern Minimal |
 | --- | --- | --- | --- | --- |
 | Matches the logo and signboard | Yes: same blues, gold accent | Partly: darker navy, cream | No: green fights the blue emblem | No: maroon fights the blue emblem |
-| Same brand as the parent app | Yes: same primary `#234E9A` | Close | No | No |
+| Same brand as the parent app | Yes: one set of tokens for both | Close | No | No |
 | Hindi and Gujarati | Serif headings via Noto Serif, Poppins/Noto Sans body | Same | Poppins only | Same |
 | Tone for a trust-run SSC school | Established, calm | Established | Playful, suits pre-primary only | Corporate; "Small school" undersells it |
 
@@ -33,9 +46,9 @@ people's minds.
 | Paper / tint | `#FFFFFF` / `#F2F6FC` | Page / alternate sections |
 | Ink / muted | `#1E2433` / `#5F6880` | Text |
 
-Type: **Lora** (600/700) for website headings, with **Noto Serif Devanagari / Gujarati** for Hindi and
-Gujarati headings. **Poppins** for body and all app text, with Noto Sans Devanagari / Gujarati (as in the app).
-Radius: 10 / 14 / 18 px (small / buttons / cards). App radii stay 14 / 16 px.
+Type: **Lora** (600/700) for headings in the app and the website, with **Noto Serif Devanagari / Gujarati** for
+Hindi and Gujarati headings. **Poppins** for text, with Noto Sans Devanagari / Gujarati.
+Radius: 10 / 14 / 18 px (small / buttons and cards / large panels), the same in both products.
 
 ## The one distinctive element
 

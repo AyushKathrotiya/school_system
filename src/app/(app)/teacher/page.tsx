@@ -45,11 +45,11 @@ async function TeacherHome() {
         <Card className="grid grid-cols-3 divide-x divide-line text-center">
           <Stat value={day.classes.length} label={t("periodsToday")} className="text-primary" />
           <Stat value={markedCount} label={t("marked")} className="text-success" />
-          <Stat value={day.classes.length - markedCount} label={t("pending")} className="text-[#c99700]" />
+          <Stat value={day.classes.length - markedCount} label={t("pending")} className="text-warn-ink" />
         </Card>
 
         {day.closed && (
-          <p className="mt-4 rounded-xl bg-warn-soft px-4 py-3 text-sm text-[#7a5d00]">
+          <p className="mt-4 rounded-xl bg-warn-soft px-4 py-3 text-sm text-warn-ink">
             {day.closed.kind === "holiday" ? t("holiday", { name: day.closed.name }) : t("sunday")}
           </p>
         )}

@@ -305,3 +305,26 @@ export async function noticeReport(user: UserContext, limit = 100) {
       .limit(limit),
   );
 }
+
+/** All language versions of a notice, for the edit form (RLS: whoever may see it). */
+export async function getNoticeForEdit(user: UserContext, id: string) {
+  const [n] = await withUser(user, (tx) => tx.select().from(notices).where(eq(notices.id, id)));
+  if (!n) throw new ServiceError("not_found", "Notice not found.");
+  return {
+    id: n.id,
+    category: n.category,
+    titleEn: n.titleEn,
+    bodyEn: n.bodyEn,
+    titleHi: n.titleHi,
+    bodyHi: n.bodyHi,
+    titleGu: n.titleGu,
+    bodyGu: n.bodyGu,
+    targetClassIds: n.targetClassIds,
+    attachmentName: n.attachmentName,
+    showOnWebsite: n.showOnWebsite,
+    pinned: n.pinned,
+    expiresAt: n.expiresAt ? new Date(n.expiresAt.getTime() + 5.5 * 3600_000).toISOString().slice(0, 10) : null,
+    createdBy: n.createdBy,
+    publishAt: n.publishAt,
+  };
+}

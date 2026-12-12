@@ -15,7 +15,8 @@ import { createNotice } from "@/lib/services/notices";
 import { createMaterial } from "@/lib/services/materials";
 import { addPhotos, setCover } from "@/lib/services/events";
 import { createUploadExam, saveResultFiles } from "@/lib/services/result-uploads";
-import { publishExam } from "@/lib/services/exams";
+import { publishExam, setExamStatus } from "@/lib/services/exams";
+import { exams } from "@/db/schema";
 import { currentYear } from "@/lib/services/school";
 
 if (process.env.NODE_ENV === "production") throw new Error("demo-content is for development only");
@@ -153,6 +154,10 @@ async function main() {
   await saveResultFiles(admin, examId, files);
   await publishExam(admin, examId);
   console.log(`Results: ${files.length} report cards published`);
+
+  // 6. Open the seeded "Unit Test 1" so teachers can try marks entry.
+  const [ut] = await systemDb.select().from(exams).where(and(eq(exams.name, "Unit Test 1"), eq(exams.status, "draft")));
+  if (ut) await setExamStatus(admin, ut.id, "open");
 }
 
 main()

@@ -147,6 +147,7 @@ const cols = {
   videoUrl: materials.videoUrl,
   dueDate: materials.dueDate,
   uploadedBy: users.name,
+  uploadedById: materials.uploadedBy,
   createdAt: materials.createdAt,
 };
 

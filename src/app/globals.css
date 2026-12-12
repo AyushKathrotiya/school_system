@@ -73,7 +73,9 @@
 .octagon { clip-path: polygon(29.3% 0, 70.7% 0, 100% 29.3%, 100% 70.7%, 70.7% 100%, 29.3% 100%, 0 70.7%, 0 29.3%); }
 
 /* Deep signboard-blue header with the notebook ruling and a gold edge (app home screens, website hero). */
-.sb-header { background-color: var(--sb-deep); background-image: var(--sb-ruling); color: #fff; border-bottom: 3px solid var(--sb-gold); }
+@layer components {
+  .sb-header { background-color: var(--sb-deep); background-image: var(--sb-ruling); color: #fff; border-bottom: 3px solid var(--sb-gold); }
+}
 
 /* Gujarati text: Noto Sans Gujarati first (Poppins has no Gujarati glyphs). */
 :lang(gu) {

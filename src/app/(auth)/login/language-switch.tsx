@@ -16,7 +16,7 @@ export function LanguageSwitch({
   const [pending, start] = useTransition();
   return (
     <div
-      className="flex justify-center gap-1 rounded-full bg-white p-1 shadow-[var(--shadow-card)]"
+      className="flex justify-center gap-1 rounded-full bg-white/10 p-1 ring-1 ring-white/15"
       aria-busy={pending}
     >
       {(Object.keys(labels) as (keyof typeof labels)[]).map((l) => (
@@ -24,6 +24,7 @@ export function LanguageSwitch({
           key={l}
           type="button"
           lang={l}
+          aria-pressed={current === l}
           onClick={() =>
             start(async () => {
               await setPreLoginLocale(l);
@@ -31,8 +32,8 @@ export function LanguageSwitch({
             })
           }
           className={cn(
-            "flex-1 rounded-full px-3 py-1.5 text-sm font-medium",
-            current === l ? "bg-primary text-white" : "text-muted",
+            "min-h-9 flex-1 rounded-full px-3 py-1.5 text-sm font-medium transition",
+            current === l ? "bg-white text-primary-dark" : "text-white/85 hover:bg-white/10",
           )}
         >
           {labels[l]}

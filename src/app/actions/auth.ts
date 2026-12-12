@@ -47,7 +47,9 @@ export async function loginAction(_prev: FormState, form: FormData): Promise<For
   const rawId = String(form.get("identifier") ?? "");
   const password = String(form.get("password") ?? "");
   const id = parseIdentifier(rawId);
-  const values = { identifier: rawId };
+  // Two doors: "parent" accepts parent accounts only, "teacher" accepts teachers and office staff.
+  const as = form.get("as") === "teacher" ? "teacher" : "parent";
+  const values = { identifier: rawId, as };
   if (!id || !password) return { error: t("errors.required"), values };
 
   const key = "phone" in id ? id.phone : id.email;
@@ -73,6 +75,9 @@ export async function loginAction(_prev: FormState, form: FormData): Promise<For
     return { error: t("errors.invalid"), values };
   }
   if (!user.isActive) return { error: t("errors.inactive"), values };
+  // The password was right, so saying which door to use leaks nothing.
+  if (as === "parent" && user.role !== "parent") return { error: t("errors.useTeacher"), values };
+  if (as === "teacher" && user.role === "parent") return { error: t("errors.useParent"), values };
 
   await clearFailures(key);
   await createSession(user.id);

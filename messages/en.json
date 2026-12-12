@@ -55,11 +55,28 @@
       "invalid": "Mobile number / email or password is incorrect.",
       "locked": "Too many wrong attempts. Please try again in {minutes} minutes.",
       "inactive": "This account is not active. Please contact the school office.",
-      "required": "Please enter your mobile number (or email) and password."
+      "required": "Please enter your mobile number (or email) and password.",
+      "useTeacher": "This is a school staff account. Choose \"Teacher\" above and log in again.",
+      "useParent": "This is a parent account. Choose \"Parent\" above and log in again."
     },
     "firstTime": "First time here, or got a setup code from the school?",
     "setupLink": "Set up your account",
-    "forgotLink": "Forgot password?"
+    "forgotLink": "Forgot password?",
+    "as": "I am a",
+    "asParent": "Parent",
+    "asTeacher": "Teacher",
+    "parentTitle": "Parent login",
+    "teacherTitle": "Teacher login",
+    "parentSubtitle": "See your child's attendance, notices, homework and results.",
+    "teacherSubtitle": "Mark attendance, share materials and send notices. School office staff also log in here.",
+    "parentIdentifier": "Mobile number",
+    "parentHint": "The 10-digit number you gave the school",
+    "teacherIdentifier": "Mobile number or email",
+    "teacherHint": "Office staff can use their email",
+    "showPassword": "Show",
+    "hidePassword": "Hide",
+    "welcome": "One app for attendance, notices, homework and results.",
+    "place": "Mira Road (E), Thane"
   },
   "changePassword": {
     "title": "Set your new password",

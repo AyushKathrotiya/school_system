@@ -1,6 +1,6 @@
 # UI theme (D-026)
 
-**Proposal (not yet chosen; Ayush decides): one brand for both products, "School Blue".** It is Option A (Classic Trust) rebuilt on the
+**Website: "School Blue", chosen by Ayush on 2026-12-12. App look: being chosen.** It is Option A (Classic Trust) rebuilt on the
 school's own colours: the royal blue of the signboard, the sky blue of the emblem's octagon and the gold of
 the crayon in the logo. The app keeps the design that was shown to the school (§5 of the brief); the website
 uses the same blues and gold, with a serif for headings.
@@ -10,7 +10,7 @@ Screenshots: `docs/design/shots/` (`comparison-board.png` has all four side by s
 
 ## Why School Blue
 
-| | School Blue (suggested) | A Classic Trust | B Bright & Friendly | C Modern Minimal |
+| | School Blue (chosen) | A Classic Trust | B Bright & Friendly | C Modern Minimal |
 | --- | --- | --- | --- | --- |
 | Matches the logo and signboard | Yes: same blues, gold accent | Partly: darker navy, cream | No: green fights the blue emblem | No: maroon fights the blue emblem |
 | Same brand as the parent app | Yes: same primary `#234E9A` | Close | No | No |

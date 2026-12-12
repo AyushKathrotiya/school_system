@@ -65,7 +65,7 @@ const control =
 
 function Label({ htmlFor, label, optional }: { htmlFor: string; label: string; optional?: string }) {
   return (
-    <label htmlFor={htmlFor} className="mb-1.5 block text-sm font-medium text-ink">
+    <label htmlFor={htmlFor} className="plain mb-1.5 block text-sm font-medium text-ink">
       {label}
       {optional && <span className="font-normal text-muted"> ({optional})</span>}
     </label>
@@ -137,7 +137,7 @@ export function Check({ label, hint, ...p }: React.InputHTMLAttributes<HTMLInput
   return (
     <div className="flex items-start gap-3">
       <input id={id} type="checkbox" className="mt-0.5 h-5 w-5 shrink-0 rounded accent-primary" {...p} />
-      <label htmlFor={id} className="text-sm">
+      <label htmlFor={id} className="plain text-sm">
         <span className="font-medium">{label}</span>
         {hint && <span className="block text-xs text-muted">{hint}</span>}
       </label>
@@ -163,11 +163,11 @@ export function ChoiceChips({
 }) {
   const def = Array.isArray(defaultValue) ? defaultValue : defaultValue ? [defaultValue] : [];
   return (
-    <fieldset>
-      <legend className="mb-1.5 text-sm font-medium text-ink">{legend}</legend>
+    <fieldset className="plain">
+      <legend className="mb-1.5 float-none text-sm font-medium text-ink">{legend}</legend>
       <div className="flex flex-wrap gap-2">
         {options.map((o) => (
-          <label key={o.value} className="relative">
+          <label key={o.value} className="plain relative">
             <input
               type={multiple ? "checkbox" : "radio"}
               name={name}

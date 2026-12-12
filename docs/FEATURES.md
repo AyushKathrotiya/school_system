@@ -28,28 +28,28 @@ When a feature is done, add the date: `- [x] ✅ ATT-03 … (done 2027-01-12)`.
 
 | Module | ✅ Done | 🟡 Verifying | 🔨 In progress | Total |
 | --- | --- | --- | --- | --- |
-| 0. Foundation & infrastructure | 11 | 0 | 3 | 16 |
+| 0. Foundation & infrastructure | 12 | 0 | 2 | 16 |
 | 1. Accounts, login & roles | 13 | 0 | 1 | 16 |
 | 2. School setup & master data | 7 | 2 | 3 | 14 |
 | 3. Digital attendance (core) | 16 | 0 | 0 | 19 |
 | 4. Parent notifications | 10 | 0 | 1 | 16 |
-| 5. Notices & circulars | 0 | 12 | 0 | 12 |
-| 6. Events & photo albums | 0 | 9 | 1 | 12 |
+| 5. Notices & circulars | 12 | 0 | 0 | 12 |
+| 6. Events & photo albums | 5 | 4 | 1 | 12 |
 | 7. Online fee payment ⏸ on hold | 3 | 10 | 2 | 20 |
-| 8. Exam results (PDF) | 1 | 8 | 0 | 10 |
+| 8. Exam results (PDF) | 6 | 3 | 0 | 10 |
 | 9. Student profiles | 0 | 3 | 0 | 10 |
-| 10. Study materials & homework | 0 | 8 | 0 | 12 |
+| 10. Study materials & homework | 7 | 1 | 0 | 12 |
 | 11. Parent app | 3 | 0 | 0 | 12 |
 | 12. Teacher app | 2 | 0 | 1 | 8 |
-| 13. Office / principal dashboard | 1 | 8 | 0 | 11 |
-| 14. Reports & exports | 0 | 8 | 0 | 9 |
+| 13. Office / principal dashboard | 6 | 3 | 0 | 11 |
+| 14. Reports & exports | 5 | 3 | 0 | 9 |
 | 15. Multi-language (EN / हिंदी / ગુજરાતી) | 4 | 0 | 1 | 8 |
 | 16. Security, privacy & compliance | 5 | 4 | 1 | 13 |
 | 17. Official school website | 0 | 1 | 0 | 22 |
 | 18. Website admin & SEO | 0 | 0 | 0 | 12 |
 | 19. PWA, performance & quality | 4 | 0 | 0 | 11 |
 | 20. Operations, launch & handover | 2 | 1 | 0 | 14 |
-| **Total** | **82** | **74** | **14** | **277** |
+| **Total** | **122** | **35** | **13** | **277** |
 
 ---
 
@@ -65,7 +65,7 @@ When a feature is done, add the date: `- [x] ✅ ATT-03 … (done 2027-01-12)`.
 - [x] ✅ FND-09 **MUST** Seed script with mockup data (Kavita Shah, Patel family, Class 7-B students, etc.) (done 2026-12-10)
 - [x] ✅ FND-10 **MUST** Design tokens (colours, radius, fonts from brief §5) in Tailwind theme (done 2026-12-10)
 - [ ] 🔨 FND-11 **MUST** Base UI kit: Button, Card, Pill/Tag, House badge, Avatar with initials, Input, Select, Toggle, Modal, Toast, Empty state, Skeleton loader
-- [ ] 🔨 FND-12 **MUST** App shells: mobile layout with bottom tab bar (Home, Attendance, Materials, Notices, Profile); desktop admin layout with sidebar
+- [x] ✅ FND-12 **MUST** App shells: mobile layout with bottom tab bar (Home, Attendance, Materials, Notices, Profile); desktop admin layout with sidebar _(phone tab bar, tablet/desktop sidebar, office sidebar with phone drawer; checked at 390/820/1366)_ (done 2026-12-12)
 - [x] ✅ FND-13 **MUST** Linting, formatting, type-check (ESLint, Prettier) (done 2026-12-10)
 - [ ] 🔨 FND-14 **MUST** Test setup: unit (Vitest) + integration tests against real Postgres + E2E (Playwright)
 - [x] ✅ FND-15 **MUST** CI on GitHub Actions: lint, type-check, tests on every push (done 2026-12-10)
@@ -146,27 +146,27 @@ When a feature is done, add the date: `- [x] ✅ ATT-03 … (done 2027-01-12)`.
 - [ ] NTF-16 **SHOULD** Monthly message-cost report (SMS/WhatsApp counts)
 
 ## 5. Notices & circulars [R3]
-- [ ] 🟡 NOT-01 **[R3]** Create notice: title, body, category (Event, Exam, Holiday, Circular, Meeting, Admissions) _(backend + tests done; screen pending)_
-- [ ] 🟡 NOT-02 **[R3]** Target: whole school / specific classes / sections _(backend + tests done; screen pending)_
-- [ ] 🟡 NOT-03 **[R3]** Push notification to all target parents on publish _(backend + tests done; screen pending)_
-- [ ] 🟡 NOT-04 **MUST** Optional PDF/image attachment ("View PDF") _(backend + tests done; screen pending)_
-- [ ] 🟡 NOT-05 **MUST** Translations per notice: EN required, HI/GU optional, fallback to EN _(backend + tests done; screen pending)_
-- [ ] 🟡 NOT-06 **MUST** Schedule publish date/time; drafts _(backend + tests done; screen pending)_
-- [ ] 🟡 NOT-07 **MUST** Parent notices list with category tags, dates, filter by category _(backend + tests done; screen pending)_
-- [ ] 🟡 NOT-08 **MUST** Teachers send class notices (to their classes only) _(backend + tests done; screen pending)_
-- [ ] 🟡 NOT-09 **MUST** "Show on website" toggle (entered once, appears on website) _(backend + tests done; screen pending)_
-- [ ] 🟡 NOT-10 **MUST** Edit / unpublish / delete notice _(backend + tests done; screen pending)_
-- [ ] 🟡 NOT-11 **SHOULD** Pin important notices to top; expiry date _(backend + tests done; screen pending)_
-- [ ] 🟡 NOT-12 **SHOULD** Read count (how many parents opened it) _(backend + tests done; screen pending)_
+- [x] ✅ NOT-01 **[R3]** Create notice: title, body, category (Event, Exam, Holiday, Circular, Meeting, Admissions) (done 2026-12-12)
+- [x] ✅ NOT-02 **[R3]** Target: whole school / specific classes / sections (done 2026-12-12)
+- [x] ✅ NOT-03 **[R3]** Push notification to all target parents on publish (done 2026-12-12)
+- [x] ✅ NOT-04 **MUST** Optional PDF/image attachment ("View PDF") (done 2026-12-12)
+- [x] ✅ NOT-05 **MUST** Translations per notice: EN required, HI/GU optional, fallback to EN (done 2026-12-12)
+- [x] ✅ NOT-06 **MUST** Schedule publish date/time; drafts (done 2026-12-12)
+- [x] ✅ NOT-07 **MUST** Parent notices list with category tags, dates, filter by category (done 2026-12-12)
+- [x] ✅ NOT-08 **MUST** Teachers send class notices (to their classes only) (done 2026-12-12)
+- [x] ✅ NOT-09 **MUST** "Show on website" toggle (entered once, appears on website) (done 2026-12-12)
+- [x] ✅ NOT-10 **MUST** Edit / unpublish / delete notice (done 2026-12-12)
+- [x] ✅ NOT-11 **SHOULD** Pin important notices to top; expiry date (done 2026-12-12)
+- [x] ✅ NOT-12 **SHOULD** Read count (how many parents opened it) (done 2026-12-12)
 
 ## 6. Events & photo albums [R4]
-- [ ] 🟡 EVT-01 **[R4]** Create event: title, date/time, venue, description, cover photo _(backend + tests done; screen pending)_
-- [ ] 🟡 EVT-02 **[R4]** Upcoming events list with full details _(backend + tests done; screen pending)_
+- [x] ✅ EVT-01 **[R4]** Create event: title, date/time, venue, description, cover photo (done 2026-12-12)
+- [x] ✅ EVT-02 **[R4]** Upcoming events list with full details (done 2026-12-12)
 - [ ] 🟡 EVT-03 **[R4]** Past events archive with photo albums (multi-year, filter by year) _(backend + tests done; screen pending)_
 - [ ] 🟡 EVT-04 **[R4]** Multi-photo upload with client-side compression/resizing _(server-side resize to 1600 px + thumbnail; client-side compression with the screen)_
-- [ ] 🟡 EVT-05 **[R4]** Parents view albums in the app (logged-in only) _(backend + tests done; screen pending)_
-- [ ] 🟡 EVT-06 **[R4]** Approve photos/albums for public website (`is_public`) _(backend + tests done; screen pending)_
-- [ ] 🟡 EVT-07 **MUST** Event automatically moves from upcoming to past after it ends _(backend + tests done; screen pending)_
+- [x] ✅ EVT-05 **[R4]** Parents view albums in the app (logged-in only) (done 2026-12-12)
+- [x] ✅ EVT-06 **[R4]** Approve photos/albums for public website (`is_public`) (done 2026-12-12)
+- [x] ✅ EVT-07 **MUST** Event automatically moves from upcoming to past after it ends (done 2026-12-12)
 - [ ] 🟡 EVT-08 **MUST** Reminder notification to parents before an upcoming event _(backend + tests done; screen pending)_
 - [ ] 🟡 EVT-09 **MUST** Thumbnails generated in background (worker) for fast loading _(thumbnails made on upload, not yet a background job)_
 - [ ] EVT-10 **MUST** Full-screen photo viewer with swipe; download photo
@@ -198,14 +198,14 @@ When a feature is done, add the date: `- [x] ✅ ATT-03 … (done 2027-01-12)`.
 
 ## 8. Exam results (PDF) [R6]
 - [ ] 🟡 RES-01 **[R6]** Bulk upload result PDFs; auto-match by file name (e.g. `7B_12.pdf` or admission no.) _(backend + tests done: matches `7B_12.pdf`, `7-B-12.pdf`, `Std 7 B 12.pdf` or the admission number; screen pending)_
-- [ ] 🟡 RES-02 **[R6]** Review screen: matched / unmatched files, fix manually _(backend + tests done; screen pending)_
-- [ ] 🟡 RES-03 **[R6]** Publish per exam/class; parents notified on publish _(backend + tests done; screen pending)_
-- [ ] 🟡 RES-04 **[R6]** Parent sees only their own child's results (RLS) _(backend + tests done; screen pending)_
+- [ ] 🟡 RES-02 **[R6]** Review screen: matched / unmatched files, fix manually _(upload screen lists files it could not match; a preview step to fix matches by hand is still to build)_
+- [x] ✅ RES-03 **[R6]** Publish per exam/class; parents notified on publish (done 2026-12-12)
+- [x] ✅ RES-04 **[R6]** Parent sees only their own child's results (RLS) (done 2026-12-12)
 - [ ] 🟡 RES-05 **[R6]** Download via short-lived presigned URL (private storage) _(authorised `/files` route, D-020)_
 - [ ] RES-06 **MUST** In-app PDF viewer
-- [ ] 🟡 RES-07 **MUST** Results history across exams and years _(backend + tests done; screen pending)_
-- [ ] 🟡 RES-08 **MUST** Unpublish / replace a wrong PDF _(backend + tests done; screen pending)_
-- [ ] 🟡 RES-09 **SHOULD** Withhold result for a specific student (e.g. pending fees, school's choice) _(backend + tests done; screen pending)_
+- [x] ✅ RES-07 **MUST** Results history across exams and years (done 2026-12-12)
+- [x] ✅ RES-08 **MUST** Unpublish / replace a wrong PDF (done 2026-12-12)
+- [x] ✅ RES-09 **SHOULD** Withhold result for a specific student (e.g. pending fees, school's choice) (done 2026-12-12)
 - [x] ✅ RES-10 **MUST** Generate result PDFs from entered marks _(report cards generated from marks; D-018)_ (done 2026-12-10)
 
 ## 9. Student profiles
@@ -221,15 +221,15 @@ When a feature is done, add the date: `- [x] ✅ ATT-03 … (done 2027-01-12)`.
 - [ ] STU-10 **SHOULD** Notes on student (visible to staff only)
 
 ## 10. Study materials & homework
-- [ ] 🟡 MAT-01 **MUST** Organise by class → subject → chapter _(backend + tests done; screen pending)_
-- [ ] 🟡 MAT-02 **MUST** Types: Notes (PDF), Video (YouTube link), Homework, Test _(backend + tests done; screen pending)_
-- [ ] 🟡 MAT-03 **MUST** Teacher upload: class, subject, title, type, file, due date (homework) _(backend + tests done; screen pending)_
-- [ ] 🟡 MAT-04 **MUST** "Notify parents & students" toggle on upload _(backend + tests done; screen pending)_
-- [ ] 🟡 MAT-05 **MUST** Subject grid with file counts; "Recently added" _(backend + tests done; screen pending)_
-- [ ] 🟡 MAT-06 **MUST** Parent view: "Due this week" homework, "New from teachers" _(backend + tests done; screen pending)_
+- [x] ✅ MAT-01 **MUST** Organise by class → subject → chapter (done 2026-12-12)
+- [x] ✅ MAT-02 **MUST** Types: Notes (PDF), Video (YouTube link), Homework, Test (done 2026-12-12)
+- [x] ✅ MAT-03 **MUST** Teacher upload: class, subject, title, type, file, due date (homework) (done 2026-12-12)
+- [x] ✅ MAT-04 **MUST** "Notify parents & students" toggle on upload (done 2026-12-12)
+- [x] ✅ MAT-05 **MUST** Subject grid with file counts; "Recently added" (done 2026-12-12)
+- [x] ✅ MAT-06 **MUST** Parent view: "Due this week" homework, "New from teachers" (done 2026-12-12)
 - [ ] MAT-07 **MUST** In-app PDF viewer with Download / Share
 - [ ] MAT-08 **MUST** YouTube video opens embedded
-- [ ] 🟡 MAT-09 **MUST** Edit / delete own uploads _(backend + tests done; screen pending)_
+- [x] ✅ MAT-09 **MUST** Edit / delete own uploads (done 2026-12-12)
 - [ ] 🟡 MAT-10 **MUST** File type and size limits; virus-safe handling (no executable files) _(backend + tests done; screen pending)_
 - [ ] MAT-11 **SHOULD** Search materials
 - [ ] MAT-12 **LATER** Homework submission by students
@@ -260,26 +260,26 @@ When a feature is done, add the date: `- [x] ✅ ATT-03 … (done 2027-01-12)`.
 
 ## 13. Office / principal dashboard
 - [ ] DSH-01 **MUST** Sidebar navigation: Dashboard, Attendance, Students, Teachers, Study Materials, Notices, Events & Photos, Fees, Results, Reports, Settings
-- [ ] 🟡 DSH-02 **MUST** KPI cards: students present today, absent today (parents notified), classes marked, teachers present _(backend + tests done; screen pending)_
+- [x] ✅ DSH-02 **MUST** KPI cards: students present today, absent today (parents notified), classes marked, teachers present (done 2026-12-12)
 - [x] ✅ DSH-03 **MUST** Class-wise attendance today (progress bars, Marked / Pending) (done 2026-12-10)
-- [ ] 🟡 DSH-04 **MUST** House-wise attendance bars _(backend + tests done; screen pending)_
-- [ ] 🟡 DSH-05 **MUST** **Chronic absence alert**: absent 3+ days this month _(backend + tests done; screen pending)_
-- [ ] 🟡 DSH-06 **MUST** Global search: student, class, teacher _(backend + tests done; screen pending)_
+- [x] ✅ DSH-04 **MUST** House-wise attendance bars (done 2026-12-12)
+- [x] ✅ DSH-05 **MUST** **Chronic absence alert**: absent 3+ days this month (done 2026-12-12)
+- [x] ✅ DSH-06 **MUST** Global search: student, class, teacher (done 2026-12-12)
 - [ ] 🟡 DSH-07 **MUST** Live updates as classes are marked (SSE + Redis pub/sub) _(SSE `/api/live/attendance` + Redis pub/sub, checked live in a browser; dashboard screen not listening yet)_
 - [ ] 🟡 DSH-08 **MUST** Fee collection summary card _(backend + tests done; screen pending)_
 - [ ] DSH-09 **MUST** Principal role: whole-school read access + photo approvals
 - [ ] 🟡 DSH-10 **SHOULD** Classes not marked by X am: list + nudge teacher button _("not marked yet" list + nudge backend, once per class per day; button pending)_
-- [ ] 🟡 DSH-11 **SHOULD** Teacher staff attendance (mark teachers present) _(backend + tests done; screen pending)_
+- [x] ✅ DSH-11 **SHOULD** Teacher staff attendance (mark teachers present) (done 2026-12-12)
 
 ## 14. Reports & exports
-- [ ] 🟡 REP-01 **MUST** Daily attendance report (school / class), PDF + Excel _(PDF + Excel, `/files/daily/<class|all>`, checked in the running app; screen pending)_
-- [ ] 🟡 REP-02 **MUST** Monthly attendance register per class (looks like the paper register) _(backend + tests done; screen pending)_
+- [x] ✅ REP-01 **MUST** Daily attendance report (school / class), PDF + Excel _(PDF + Excel, `/files/daily/<class|all>`, checked in the running app)_ (done 2026-12-12)
+- [x] ✅ REP-02 **MUST** Monthly attendance register per class (looks like the paper register) (done 2026-12-12)
 - [ ] 🟡 REP-03 **MUST** Student attendance report (date range) _(backend + tests done; screen pending)_
-- [ ] 🟡 REP-04 **MUST** Low-attendance list (below X %) _(Excel `/files/low-attendance/...`; screen pending)_
+- [x] ✅ REP-04 **MUST** Low-attendance list (below X %) _(Excel `/files/low-attendance/...`)_ (done 2026-12-12)
 - [ ] 🟡 REP-05 **MUST** Fee collection & dues report _(backend + tests done; screen pending)_
-- [ ] 🟡 REP-06 **MUST** Notices sent / notification delivery report _(backend + tests done; screen pending)_
+- [x] ✅ REP-06 **MUST** Notices sent / notification delivery report (done 2026-12-12)
 - [ ] REP-07 **MUST** Heavy reports generated in the background (worker) with download link
-- [ ] 🟡 REP-08 **SHOULD** Student & guardian data export (Excel) _(Excel `/files/students-export/...`, every export audited; screen pending)_
+- [x] ✅ REP-08 **SHOULD** Student & guardian data export (Excel) _(Excel `/files/students-export/...`, every export audited)_ (done 2026-12-12)
 - [ ] 🟡 REP-09 **SHOULD** Admission enquiries report _(backend + tests done; screen pending)_
 
 ## 15. Multi-language (EN / हिंदी / ગુજરાતી)

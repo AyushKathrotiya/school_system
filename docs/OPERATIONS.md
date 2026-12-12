@@ -100,3 +100,8 @@ triggers matched).
 
 See D-017. Office → Promotion: prepare next year, review the plan (pre-filled from the Annual result),
 save, assign roll numbers, then "Start new year". Nothing changes for teachers and parents until then.
+
+
+## Demo content (development only)
+
+`npm run db:demo` adds 30 days of attendance, sample notices, study materials, event photos and a published result to a development database, so every screen has something to show. Never run it on the school's live database.

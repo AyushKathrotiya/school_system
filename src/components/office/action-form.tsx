@@ -12,13 +12,15 @@ type Props = {
   confirm?: string;
   className?: string;
   danger?: boolean;
+  /** replaces the default button look */
+  buttonClassName?: string;
 };
 
 /**
  * Plain HTML form wired to a server action. Shows the result under the button. A setup code
  * returned by the action is shown once and never stored in the page URL.
  */
-export function ActionForm({ action, submit, children, confirm, className, danger }: Props) {
+export function ActionForm({ action, submit, children, confirm, className, danger, buttonClassName }: Props) {
   const [state, formAction, pending] = useActionState(action, undefined);
   return (
     <form
@@ -28,7 +30,7 @@ export function ActionForm({ action, submit, children, confirm, className, dange
     >
       {children}
       <div>
-        <button type="submit" disabled={pending} className={danger ? "btn btn-danger" : "btn"}>
+        <button type="submit" disabled={pending} className={buttonClassName ?? (danger ? "btn btn-danger" : "btn")}>
           {pending ? "Working…" : submit}
         </button>
       </div>

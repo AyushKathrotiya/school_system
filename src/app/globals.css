@@ -114,26 +114,46 @@ body {
 }
 
 /* ---------- Office management screens: deliberately plain HTML (backend-first, see D-012) ---------- */
+/* Office screens (plain HTML forms and tables) in School Blue. In a layer so utility classes still win. */
+@layer components {
 .office { font-size: 14px; }
-.office h1 { font-family: var(--sb-head); font-size: 1.45rem; font-weight: 700; color: var(--sb-deep); margin-bottom: 0.75rem; }
-.office h2 { font-size: 1.05rem; font-weight: 600; margin: 1.25rem 0 0.5rem; }
-.office a:not(.btn) { color: var(--color-primary); text-decoration: underline; }
-.office table { width: 100%; border-collapse: collapse; background: white; }
-.office th, .office td { border: 1px solid var(--color-line); padding: 4px 8px; text-align: left; vertical-align: top; }
-.office th { background: var(--color-soft); font-weight: 600; }
-.office input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
-.office select, .office textarea {
-  border: 1px solid #c5cddc; border-radius: 6px; padding: 4px 8px; background: white; min-width: 0;
+.office main h1 { font-family: var(--sb-head); font-size: 1.75rem; line-height: 1.2; font-weight: 700; color: var(--sb-deep); margin-bottom: 1rem; }
+.office main h2 { font-family: var(--sb-head); font-size: 1.15rem; font-weight: 700; color: var(--sb-ink); margin: 1.5rem 0 0.6rem; }
+.office main h3 { font-weight: 600; margin: 1rem 0 0.4rem; }
+.office main a:not([class]), .office main a.link { color: var(--color-primary); text-decoration: underline; text-underline-offset: 2px; }
+/* Plain tables become white cards with soft rules. */
+.office main table:not(.plain) { width: 100%; border-collapse: separate; border-spacing: 0; background: white; border-radius: var(--sb-r-md); box-shadow: var(--sb-shadow); overflow: hidden; }
+.office main table:not(.plain) th, .office main table:not(.plain) td { border-bottom: 1px solid var(--color-line); padding: 9px 12px; text-align: left; vertical-align: top; }
+.office main table:not(.plain) tr:last-child td { border-bottom: 0; }
+.office main table:not(.plain) th { background: var(--sb-tint); color: var(--sb-muted); font-size: 12.5px; font-weight: 600; }
+.office main table:not(.plain) tbody tr:hover td { background: #fafcff; }
+/* Phones: wide tables scroll sideways inside their card instead of widening the page. */
+@media (max-width: 767px) {
+  .office main table:not(.plain) { display: block; overflow-x: auto; }
+  .office main table:not(.plain) th, .office main table:not(.plain) td { white-space: nowrap; }
+  .office main form label:not(.plain) { max-width: 100%; }
+  .office main input:not(.plain), .office main select:not(.plain) { max-width: 100%; }
 }
-.office label { display: inline-flex; flex-direction: column; gap: 2px; margin-right: 12px; font-size: 13px; color: var(--color-muted); }
-.office label.inline { flex-direction: row; align-items: center; gap: 6px; color: var(--color-ink); }
-.office fieldset { border: 1px solid var(--color-line); border-radius: 8px; padding: 8px 12px; margin-bottom: 8px; background: white; }
-.office legend { font-weight: 600; padding: 0 4px; }
-.office .btn { display: inline-block; background: var(--color-primary); color: white; border-radius: 6px; padding: 5px 12px; font-weight: 500; }
+.office main input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not(.plain),
+.office main select:not(.plain), .office main textarea:not(.plain) {
+  border: 1px solid var(--color-line); border-radius: 10px; padding: 7px 10px; background: white; min-width: 0; min-height: 38px; color: var(--sb-ink);
+}
+.office main input:focus, .office main select:focus, .office main textarea:focus { outline: none; border-color: var(--color-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent) 18%, transparent); }
+.office main label:not(.plain) { display: inline-flex; flex-direction: column; gap: 3px; margin: 0 12px 6px 0; font-size: 12.5px; font-weight: 500; color: var(--color-muted); }
+.office main label.inline { flex-direction: row; align-items: center; gap: 6px; color: var(--color-ink); }
+.office main fieldset:not(.plain) { border: 0; border-radius: var(--sb-r-md); padding: 14px 16px; margin-bottom: 12px; background: white; box-shadow: var(--sb-shadow); }
+.office main legend { font-weight: 600; padding: 0; float: left; width: 100%; margin-bottom: 8px; color: var(--sb-deep); }
+.office main legend + * { clear: both; }
+.office .btn { display: inline-flex; align-items: center; gap: 6px; min-height: 38px; background: var(--color-primary); color: white; border-radius: 10px; padding: 6px 14px; font-weight: 600; transition: background .15s; }
+.office .btn:hover { background: var(--sb-deep); }
 .office .btn:disabled { opacity: 0.6; }
 .office .btn-danger { background: var(--color-danger); }
-.office .btn-light { background: white; color: var(--color-primary); border: 1px solid var(--color-primary); }
+.office .btn-danger:hover { background: #c93338; }
+.office .btn-light { background: white; color: var(--color-primary); border: 1px solid var(--color-line); }
+.office .btn-light:hover { background: var(--sb-soft); }
+.office .btn-gold { background: var(--sb-gold); color: var(--sb-deep); }
 .office .muted { color: var(--color-muted); }
+}
 @media print {
   .office nav, .office .no-print { display: none !important; }
   .office { background: white; }

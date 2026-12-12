@@ -308,7 +308,7 @@ When a feature is done, add the date: `- [x] ✅ ATT-03 … (done 2027-01-12)`.
 - [ ] 🟡 SEC-13 **MUST** Rate limiting on public endpoints (enquiry form, login, webhooks) _(login lockout, enquiry form 5/hour per IP, signed webhooks)_
 
 ## 17. Official school website
-- [ ] 🟡 WEB-01 **MUST** Theme system with design tokens; 3 themes switchable (A Classic Trust / B Bright & Friendly / C Modern Minimal) _(School Blue chosen, D-026; tokens for all four in `globals.css`; checked once the website pages exist)_
+- [ ] 🟡 WEB-01 **MUST** Theme system with design tokens; 3 themes switchable (A Classic Trust / B Bright & Friendly / C Modern Minimal) _(School Blue proposed, waiting for Ayush to choose, D-026; tokens for all four in `globals.css`; checked once the website pages exist)_
 - [ ] WEB-02 **MUST** Top bar: phone, email, language switch
 - [ ] WEB-03 **MUST** Main nav + mobile menu + **Parent Login** button
 - [ ] WEB-04 **MUST** Home: hero with tagline, Admissions + Take a Tour buttons

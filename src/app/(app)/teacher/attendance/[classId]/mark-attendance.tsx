@@ -76,7 +76,7 @@ export function MarkAttendance({
 
   return (
     <div className="flex min-h-dvh flex-col">
-      <header className="sticky top-0 z-10 border-b border-line bg-white/95 px-4 pb-3 pt-3 backdrop-blur">
+      <header className="sticky top-0 z-10 border-b border-line bg-white/95 px-4 pb-3 pt-3 md:px-6 md:pt-6 backdrop-blur">
         <Link href="/teacher" className="inline-flex items-center text-sm font-medium text-accent">
           <IconChevronLeft className="h-4 w-4" /> {labels.back}
         </Link>
@@ -89,13 +89,13 @@ export function MarkAttendance({
         </div>
       </header>
 
-      <div className="flex-1 px-3 pb-28 pt-2">
+      <div className="flex-1 px-3 pb-28 pt-2 md:px-6">
         {closedMessage ? (
           <p className="m-2 rounded-xl bg-warn-soft px-4 py-3 text-sm text-warn-ink">{closedMessage}</p>
         ) : (
           <p className="px-2 py-1.5 text-xs text-muted">{alreadyMarked ?? labels.hint}</p>
         )}
-        <ul className="space-y-1.5">
+        <ul className="space-y-1.5 md:grid md:grid-cols-2 md:gap-2 md:space-y-0">
           {students.map((s) => {
             const isAbsent = absent.has(s.id);
             const house = asHouse(s.house);
@@ -135,8 +135,8 @@ export function MarkAttendance({
         </ul>
       </div>
 
-      <div className="pb-safe fixed inset-x-0 bottom-0 z-20 border-t border-line bg-white/95 backdrop-blur">
-        <div className="mx-auto max-w-md p-3">
+      <div className="pb-safe fixed inset-x-0 bottom-0 md:left-60 lg:left-68 z-20 border-t border-line bg-white/95 backdrop-blur">
+        <div className="mx-auto max-w-3xl md:px-6 p-3">
           {error && <p role="alert" className="mb-2 rounded-xl bg-danger-soft px-3 py-2 text-sm text-danger">{error}</p>}
           <Button onClick={save} disabled={pending || !!closedMessage} className="w-full text-base">
             {pending ? labels.saving : labels.save}

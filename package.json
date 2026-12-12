@@ -15,7 +15,8 @@
     "db:seed": "tsx src/db/seed.ts",
     "db:reset": "npm run db:migrate && npm run db:seed",
     "vapid": "web-push generate-vapid-keys",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "db:demo": "tsx --env-file=.env scripts/demo-content.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1188.0",

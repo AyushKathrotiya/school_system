@@ -34,14 +34,34 @@
       "sick": "Sick leave",
       "informed": "Informed",
       "not_informed": "Not informed"
-    }
+    },
+    "viewPdf": "View PDF",
+    "download": "Download",
+    "open": "Open",
+    "all": "All",
+    "today": "Today",
+    "tomorrow": "Tomorrow",
+    "call": "Call",
+    "whatsapp": "WhatsApp",
+    "notFound": "This page could not be found, or you don't have access to it.",
+    "prevMonth": "Previous month",
+    "nextMonth": "Next month",
+    "weekdaysShort": "Mon,Tue,Wed,Thu,Fri,Sat,Sun",
+    "child": "Child"
   },
   "tabs": {
     "home": "Home",
     "attendance": "Attendance",
     "materials": "Materials",
     "notices": "Notices",
-    "profile": "Profile"
+    "profile": "Profile",
+    "results": "Results",
+    "events": "Events & photos",
+    "alerts": "Alerts",
+    "students": "My students",
+    "marks": "Marks entry",
+    "menu": "Menu",
+    "more": "More"
   },
   "login": {
     "title": "Login",
@@ -164,7 +184,18 @@
     "seeAll": "See all",
     "enablePushTitle": "Turn on notifications",
     "enablePushBody": "Get an alert on this phone as soon as attendance is marked.",
-    "enablePushButton": "Turn on"
+    "enablePushButton": "Turn on",
+    "quick": {
+      "homework": "Homework",
+      "results": "Results",
+      "events": "Events & photos",
+      "calendar": "Attendance"
+    },
+    "dueThisWeek": "Due this week",
+    "nothingDue": "Nothing due this week.",
+    "latestNotices": "Latest notices",
+    "dueOn": "Due {date}",
+    "noChildren": "No children are linked to this account yet. Please contact the school office."
   },
   "notifications": {
     "title": "Alerts",
@@ -258,5 +289,83 @@
     "submit": "Ask the office for help",
     "done": "Thank you. The school office has been told and will contact you. If you don't hear back in a day, please call the school.",
     "back": "Back to login"
+  },
+  "calendar": {
+    "title": "Attendance",
+    "thisMonth": "This month",
+    "thisYear": "This school year",
+    "present": "Present",
+    "absent": "Absent",
+    "holiday": "Holiday",
+    "notMarked": "Not marked",
+    "days": "{count} days",
+    "monthly": "Month by month",
+    "recentAbsences": "Days absent",
+    "noAbsences": "No absences this year.",
+    "report": "Download attendance report (PDF)",
+    "legend": "Key"
+  },
+  "notices": {
+    "title": "Notices",
+    "empty": "No notices yet.",
+    "emptyCategory": "No notices in this category.",
+    "new": "New",
+    "pinned": "Pinned",
+    "categories": {
+      "event": "Event",
+      "exam": "Exam",
+      "holiday": "Holiday",
+      "circular": "Circular",
+      "meeting": "Meeting",
+      "admissions": "Admissions"
+    },
+    "attachment": "Attached PDF",
+    "posted": "Posted {date}",
+    "onlyEnglish": ""
+  },
+  "materials": {
+    "title": "Study materials",
+    "subjects": "Subjects",
+    "files": "{count, plural, one {# item} other {# items}}",
+    "recent": "New from teachers",
+    "empty": "Nothing shared yet.",
+    "allSubjects": "All subjects",
+    "types": {
+      "notes": "Notes",
+      "video": "Video",
+      "homework": "Homework",
+      "test": "Test"
+    },
+    "chapter": "Chapter",
+    "by": "By {name}",
+    "watch": "Watch on YouTube",
+    "openFile": "Open file"
+  },
+  "results": {
+    "title": "Results",
+    "empty": "No results published yet.",
+    "percentage": "Percentage",
+    "grade": "Grade",
+    "rank": "Rank",
+    "passed": "Passed",
+    "failed": "Needs improvement",
+    "reportCard": "Report card (PDF)",
+    "published": "Published {date}"
+  },
+  "events": {
+    "title": "Events & photos",
+    "upcoming": "Coming up",
+    "past": "Past events",
+    "noUpcoming": "No upcoming events.",
+    "noPast": "No past events yet.",
+    "photos": "{count, plural, one {# photo} other {# photos}}",
+    "noPhotos": "Photos will appear here after the event.",
+    "venue": "Venue"
+  },
+  "contact": {
+    "title": "Class teacher",
+    "forChild": "{child} · Class {className}",
+    "none": "No class teacher assigned yet.",
+    "office": "School office"
   }
 }

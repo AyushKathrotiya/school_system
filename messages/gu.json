@@ -34,14 +34,34 @@
       "sick": "બીમારીની રજા",
       "informed": "જાણ કરી",
       "not_informed": "જાણ નથી કરી"
-    }
+    },
+    "viewPdf": "PDF જુઓ",
+    "download": "ડાઉનલોડ કરો",
+    "open": "ખોલો",
+    "all": "બધા",
+    "today": "આજે",
+    "tomorrow": "આવતીકાલે",
+    "call": "કૉલ કરો",
+    "whatsapp": "WhatsApp",
+    "notFound": "આ પેજ મળ્યું નહીં, અથવા તમને તેની પરવાનગી નથી.",
+    "prevMonth": "પાછલો મહિનો",
+    "nextMonth": "આવતો મહિનો",
+    "weekdaysShort": "સોમ,મંગળ,બુધ,ગુરુ,શુક્ર,શનિ,રવિ",
+    "child": "બાળક"
   },
   "tabs": {
     "home": "હોમ",
     "attendance": "હાજરી",
     "materials": "અભ્યાસ સામગ્રી",
     "notices": "સૂચનાઓ",
-    "profile": "પ્રોફાઇલ"
+    "profile": "પ્રોફાઇલ",
+    "results": "પરિણામ",
+    "events": "કાર્યક્રમ અને ફોટા",
+    "alerts": "સૂચનાઓ",
+    "students": "મારા વિદ્યાર્થીઓ",
+    "marks": "ગુણ નોંધણી",
+    "menu": "મેનુ",
+    "more": "વધુ"
   },
   "login": {
     "title": "લોગિન",
@@ -164,7 +184,18 @@
     "seeAll": "બધું જુઓ",
     "enablePushTitle": "નોટિફિકેશન ચાલુ કરો",
     "enablePushBody": "હાજરી ભરાતાં જ આ ફોન પર જાણ મેળવો.",
-    "enablePushButton": "ચાલુ કરો"
+    "enablePushButton": "ચાલુ કરો",
+    "quick": {
+      "homework": "ગૃહકાર્ય",
+      "results": "પરિણામ",
+      "events": "કાર્યક્રમ અને ફોટા",
+      "calendar": "હાજરી"
+    },
+    "dueThisWeek": "આ અઠવાડિયે જમા કરવાનું",
+    "nothingDue": "આ અઠવાડિયે કંઈ જમા કરવાનું નથી.",
+    "latestNotices": "નવી સૂચનાઓ",
+    "dueOn": "જમા: {date}",
+    "noChildren": "આ ખાતા સાથે હજી કોઈ બાળક જોડાયેલું નથી. કૃપા કરીને શાળા કાર્યાલયનો સંપર્ક કરો."
   },
   "notifications": {
     "title": "સૂચનાઓ",
@@ -258,5 +289,83 @@
     "submit": "ઑફિસ પાસે મદદ માંગો",
     "done": "આભાર. શાળા ઑફિસને જાણ કરી દીધી છે, તેઓ તમારો સંપર્ક કરશે. એક દિવસમાં જવાબ ન મળે તો કૃપા કરીને શાળાને ફોન કરો.",
     "back": "લૉગિન પર પાછા જાઓ"
+  },
+  "calendar": {
+    "title": "હાજરી",
+    "thisMonth": "આ મહિને",
+    "thisYear": "આ શૈક્ષણિક વર્ષ",
+    "present": "હાજર",
+    "absent": "ગેરહાજર",
+    "holiday": "રજા",
+    "notMarked": "નોંધ નથી",
+    "days": "{count} દિવસ",
+    "monthly": "મહિના પ્રમાણે",
+    "recentAbsences": "ગેરહાજર દિવસો",
+    "noAbsences": "આ વર્ષે કોઈ ગેરહાજરી નથી.",
+    "report": "હાજરી રિપોર્ટ ડાઉનલોડ કરો (PDF)",
+    "legend": "સંકેત"
+  },
+  "notices": {
+    "title": "સૂચનાઓ",
+    "empty": "હજી કોઈ સૂચના નથી.",
+    "emptyCategory": "આ શ્રેણીમાં કોઈ સૂચના નથી.",
+    "new": "નવું",
+    "pinned": "પિન કરેલ",
+    "categories": {
+      "event": "કાર્યક્રમ",
+      "exam": "પરીક્ષા",
+      "holiday": "રજા",
+      "circular": "પરિપત્ર",
+      "meeting": "મીટિંગ",
+      "admissions": "પ્રવેશ"
+    },
+    "attachment": "જોડેલ PDF",
+    "posted": "પ્રકાશિત {date}",
+    "onlyEnglish": "આ સૂચના ફક્ત અંગ્રેજીમાં ઉપલબ્ધ છે."
+  },
+  "materials": {
+    "title": "અભ્યાસ સામગ્રી",
+    "subjects": "વિષયો",
+    "files": "{count} સામગ્રી",
+    "recent": "શિક્ષકો તરફથી નવું",
+    "empty": "હજી કંઈ શેર કરવામાં આવ્યું નથી.",
+    "allSubjects": "બધા વિષયો",
+    "types": {
+      "notes": "નોંધો",
+      "video": "વિડિયો",
+      "homework": "ગૃહકાર્ય",
+      "test": "ટેસ્ટ"
+    },
+    "chapter": "પ્રકરણ",
+    "by": "{name} દ્વારા",
+    "watch": "YouTube પર જુઓ",
+    "openFile": "ફાઇલ ખોલો"
+  },
+  "results": {
+    "title": "પરિણામ",
+    "empty": "હજી કોઈ પરિણામ પ્રકાશિત થયું નથી.",
+    "percentage": "ટકાવારી",
+    "grade": "ગ્રેડ",
+    "rank": "ક્રમ",
+    "passed": "પાસ",
+    "failed": "સુધારાની જરૂર",
+    "reportCard": "રિપોર્ટ કાર્ડ (PDF)",
+    "published": "પ્રકાશિત {date}"
+  },
+  "events": {
+    "title": "કાર્યક્રમ અને ફોટા",
+    "upcoming": "આવનારા",
+    "past": "પાછલા કાર્યક્રમ",
+    "noUpcoming": "કોઈ આવનારો કાર્યક્રમ નથી.",
+    "noPast": "હજી કોઈ પાછલો કાર્યક્રમ નથી.",
+    "photos": "{count} ફોટા",
+    "noPhotos": "કાર્યક્રમ પછી ફોટા અહીં દેખાશે.",
+    "venue": "સ્થળ"
+  },
+  "contact": {
+    "title": "વર્ગ શિક્ષક",
+    "forChild": "{child} · વર્ગ {className}",
+    "none": "હજી કોઈ વર્ગ શિક્ષક નિયુક્ત નથી.",
+    "office": "શાળા કાર્યાલય"
   }
 }

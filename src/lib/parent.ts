@@ -1,13 +1,15 @@
 import "server-only";
-import { and, asc, desc, eq, gte, inArray, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gte, inArray, lte, sql } from "drizzle-orm";
 import {
   academicYears,
   attendanceRecords,
   attendanceSessions,
   classes,
+  holidays,
   houses,
   notifications,
   students,
+  users,
 } from "@/db/schema";
 import { withUser, type UserContext } from "@/lib/db";
 import { todayIST } from "@/lib/dates";
@@ -88,4 +90,62 @@ export async function getMyNotifications(user: UserContext, limit = 50) {
       .orderBy(desc(notifications.createdAt))
       .limit(limit),
   );
+}
+
+/** The parent's children with class teacher (RLS: own children; teachers of own children only). */
+export async function myChildren(user: UserContext) {
+  return withUser(user, async (tx) => {
+    const rows = await tx
+      .select({
+        id: students.id,
+        firstName: students.firstName,
+        lastName: students.lastName,
+        rollNo: students.rollNo,
+        classId: classes.id,
+        grade: classes.grade,
+        section: classes.section,
+        house: houses.color,
+        teacherId: classes.classTeacherId,
+      })
+      .from(students)
+      .innerJoin(classes, eq(classes.id, students.classId))
+      .leftJoin(houses, eq(houses.id, students.houseId))
+      .where(eq(students.status, "active"))
+      .orderBy(asc(classes.sortOrder), asc(students.firstName));
+    const tIds = [...new Set(rows.map((r) => r.teacherId).filter((x): x is string => !!x))];
+    const teachers = tIds.length
+      ? await tx.select({ id: users.id, name: users.name, phone: users.phone, title: users.title }).from(users).where(inArray(users.id, tIds))
+      : [];
+    return rows.map((r) => ({
+      id: r.id,
+      firstName: r.firstName,
+      name: `${r.firstName} ${r.lastName}`,
+      rollNo: r.rollNo,
+      classId: r.classId,
+      className: `${r.grade}-${r.section}`,
+      house: r.house,
+      classTeacher: teachers.find((t) => t.id === r.teacherId) ?? null,
+    }));
+  });
+}
+
+export type DayMark = { date: string; status: "present" | "absent" | "late" | "leave"; reason: string | null };
+
+/** One child's day-wise attendance for a month (YYYY-MM), plus the school's holidays that month. */
+export async function attendanceMonth(user: UserContext, studentId: string, month: string) {
+  const from = `${month}-01`;
+  const to = `${month}-31`;
+  return withUser(user, async (tx) => {
+    const days = await tx
+      .select({ date: attendanceSessions.date, status: attendanceRecords.status, reason: attendanceRecords.reason })
+      .from(attendanceRecords)
+      .innerJoin(attendanceSessions, eq(attendanceSessions.id, attendanceRecords.sessionId))
+      .where(and(eq(attendanceRecords.studentId, studentId), eq(attendanceSessions.period, 0), gte(attendanceSessions.date, from), lte(attendanceSessions.date, to)))
+      .orderBy(asc(attendanceSessions.date));
+    const hols = await tx
+      .select({ date: holidays.date, name: holidays.name })
+      .from(holidays)
+      .where(and(gte(holidays.date, from), lte(holidays.date, to)));
+    return { days: days as DayMark[], holidays: hols };
+  });
 }
